@@ -1,0 +1,18 @@
+{
+    "manifest_version": 3,
+    "name": "Bookmark Renamer",
+    "version": "1.0.0",
+    "description": "Automatically rename bookmarks when added and rename all existing bookmarks",
+    "permissions": [
+        "bookmarks",
+        "storage"
+    ],
+    "background": {
+        "service_worker": "background.js",
+        "type": "module"
+    },
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "Bookmark Renamer"
+    }
+}
