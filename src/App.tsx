@@ -1,37 +1,46 @@
 import React, { useState, useEffect } from 'react';
 import type { BookmarkSettings, CustomRule, RenameAllResponse } from './types/types';
-import Header from './popup/components/Header';
-import SettingsSection from './popup/components/SettingsSection';
-import CustomRulesSection from './popup/components/CustomRulesSection';
-import ActionsSection from './popup/components/ActionsSection';
-import StatusMessage from './popup/components/StatusMessage';
+import CustomRulesSection from './components/CustomRules/CustomRulesSection';
+import defaultRules from './test/defaultRules';
+import CleanFolderForm from './components/forms/CleanFolder';
+import RenameAllBookmarksForm from './components/forms/RenameAll';
+import Footer from './components/layout/Footer';
+import Nav from './components/layout/Nav';
+import DuplicateRemover from './components/forms/DuplicateRemover';
+import EmptyFolderRemover from './components/forms/EmptyFolderRemover';
+import Modal from './components/ui/Modal';
+import StatusMessage from './components/ui/StatusMessage';
+
+// Background script for the Chrome extension
+// Import HMR client for development
+if (import.meta.env.MODE === 'development') {
+  import('../scripts/hmr-client');
+}
 
 const App: React.FC = () => {
+  const [showStatusMessage, setShowStatusMessage] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [openRemoveDuplicates, setOpenRemoveDuplicates] = useState(false);
+  const [openRemoveEmptyFolders, setOpenRemoveEmptyFolders] = useState(false);
+  const [openCleanFolders, setOpenCleanFolders] = React.useState(false);
+  const [openRenameAll, setOpenRenameAll] = useState(false);
   const [settings, setSettings] = useState<BookmarkSettings>({
     autoRename: true,
     renamePattern: '{title}',
     customRules: []
   });
-
   const [statusMessage, setStatusMessage] = useState<{
     message: string;
     type: 'success' | 'error';
   } | null>(null);
-
-  const [isLoading, setIsLoading] = useState(false);
-
-  // Load settings on component mount
-  useEffect(() => {
-    loadSettings();
-  }, []);
 
   const loadSettings = async () => {
     try {
       const result = await chrome.storage.sync.get(['autoRename', 'renamePattern', 'customRules']);
       setSettings({
         autoRename: result.autoRename ?? true,
-        renamePattern: result.renamePattern || '{title}',
-        customRules: result.customRules || []
+        renamePattern: '{title}',
+        customRules: import.meta.env.MODE === 'development' ? defaultRules : result.customRules
       });
     } catch (error) {
       showStatus('Error loading settings: ' + (error as Error).message, 'error');
@@ -52,6 +61,8 @@ const App: React.FC = () => {
       });
 
       showStatus('Settings saved successfully!', 'success');
+      setShowStatusMessage(true);
+
     } catch (error) {
       showStatus('Error saving settings: ' + (error as Error).message, 'error');
     }
@@ -73,11 +84,12 @@ const App: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
+
   };
 
   const showStatus = (message: string, type: 'success' | 'error') => {
     setStatusMessage({ message, type });
-    setTimeout(() => setStatusMessage(null), 5000);
+    setTimeout(() => { setShowStatusMessage(false); }, 5000);
   };
 
   const updateSettings = (updates: Partial<BookmarkSettings>) => {
@@ -89,28 +101,51 @@ const App: React.FC = () => {
     updateSettings({ customRules: newRules });
   };
 
-  const updateCustomRule = (index: number, updates: Partial<CustomRule>) => {
-    const newRules = settings.customRules.map((rule, i) =>
-      i === index ? { ...rule, ...updates } : rule
-    );
+  const updateCustomRule = (index: number | number[], updates: Partial<CustomRule>) => {
+    let newRules;
+
+    if (typeof index === 'number') {
+      index = [index];
+      newRules = settings.customRules.map((rule, i) =>
+        i === index ? { ...rule, ...updates } : rule
+      );
+    } else {
+      newRules = settings.customRules.map((rule, i) =>
+        Array.isArray(index) && index.includes(i) ? { ...rule, ...updates } : rule
+      );
+    }
+
     updateSettings({ customRules: newRules });
   };
 
-  const deleteCustomRule = (index: number) => {
-    const newRules = settings.customRules.filter((_, i) => i !== index);
+  const deleteCustomRule = (index: number | number[]) => {
+    let newRules;
+
+    if (typeof index === 'number') {
+      newRules = settings.customRules.filter((_, i) => i !== index);
+    } else {
+      newRules = settings.customRules.filter((_, i) => !Array.isArray(index) || !index.includes(i));
+    }
+
     updateSettings({ customRules: newRules });
   };
+
+  // Load settings on component mount
+  useEffect(() => {
+    loadSettings();
+  }, []);
 
   return (
-    <div className="w-[400px] py-2 px-6 h-full flex flex-col gap-2">
-      <Header />
+    <>
+      <Nav settings={settings} onSettingsChange={updateSettings} />
+      <div className="w-full p-4 h-[calc(100vh-64px)] flex flex-col gap-4">
 
-      <SettingsSection
-        settings={settings}
-        onSettingsChange={updateSettings}
-      />
+        <StatusMessage
+          showStatusMessage={showStatusMessage}
+          message={statusMessage?.message || ''}
+          type={statusMessage?.type || 'success'}
+        />
 
-      <div className="flex flex-col items-center h-full grow gap-4 pb-4">
         <CustomRulesSection
           rules={settings.customRules}
           onAddRule={addCustomRule}
@@ -118,21 +153,23 @@ const App: React.FC = () => {
           onDeleteRule={deleteCustomRule}
         />
 
-        <ActionsSection
-          onRenameAll={renameAllBookmarks}
-          onSaveSettings={saveSettings}
+        <Modal openModal={openRemoveEmptyFolders} setOpenModal={setOpenRemoveEmptyFolders}><EmptyFolderRemover /></Modal>
+        <Modal openModal={openRemoveDuplicates} setOpenModal={setOpenRemoveDuplicates}><DuplicateRemover /></Modal>
+        <Modal openModal={openRenameAll} setOpenModal={setOpenRenameAll}><RenameAllBookmarksForm setOpenRenameAllBookmarks={setOpenRenameAll} renameAllBookmarks={renameAllBookmarks} /> </Modal>
+        <Modal openModal={openCleanFolders} setOpenModal={setOpenCleanFolders}><CleanFolderForm /> </Modal>
+
+        <Footer
           isLoading={isLoading}
+          setOpenRemoveEmptyFolders={setOpenRemoveEmptyFolders}
+          setOpenRemoveDuplicates={setOpenRemoveDuplicates}
+          setOpenCleanFolders={setOpenCleanFolders}
+          setOpenRenameAll={setOpenRenameAll}
+          onSaveSettings={saveSettings}
         />
+
+
       </div>
-
-
-      {statusMessage && (
-        <StatusMessage
-          message={statusMessage.message}
-          type={statusMessage.type}
-        />
-      )}
-    </div>
+    </>
   );
 };
 

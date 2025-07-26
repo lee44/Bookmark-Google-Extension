@@ -1,13 +1,14 @@
-export interface CustomRule {
-  domain: string
-  pattern: string
-  enabled: boolean
-}
-
 export interface BookmarkSettings {
   autoRename: boolean
   renamePattern: string
   customRules: CustomRule[]
+}
+
+export interface CustomRule {
+  domain: string
+  pattern: string
+  excludedPattern: string[]
+  enabled: boolean
 }
 
 export interface RenameAllResponse {
