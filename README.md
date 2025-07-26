@@ -1,69 +1,111 @@
-# React + TypeScript + Vite
+# 📚 Smart Bookmark Manager - Chrome Extension
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A powerful and customizable Chrome Extension to supercharge your bookmark management. Built with **React**, **TypeScript**, **TailwindCSS**, and **Vite**, this extension provides a fast and modern user experience.
 
-Currently, two official plugins are available:
+## ✨ Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- 🔖 **Automatic Bookmark Renaming**  
+  Use custom rules to rename new bookmarks based on title, URL, or domain patterns.
 
-## Expanding the ESLint configuration
+- 🧹 **Duplicate Bookmark Remover**  
+  Detect and delete bookmarks with identical URLs.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- 🗂️ **Empty Folder Cleanup**  
+  Automatically removes folders that no longer contain any bookmarks.
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- 🧽 **Folder Cleaner**  
+  Clean all bookmarks within a selected folder with one click.
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+- 🎨 **Customizable Themes**  
+  Choose from multiple UI themes to personalize your experience.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+---
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 🧰 Tech Stack
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- ⚛️ **React** - UI Library
+- 🟦 **TypeScript** - Type safety
+- 🎨 **TailwindCSS** - Utility-first CSS framework
+- ⚡ **Vite** - Next-generation frontend tooling for fast development
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/en/)
+- [Yarn](https://yarnpkg.com/) or [npm](https://www.npmjs.com/)
+
+### Installation
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/your-username/smart-bookmark-manager.git
+   cd smart-bookmark-manager
+
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   yarn install
+   # or
+   npm install
+   ```
+
+3. **Build the extension**
+
+   ```bash
+   yarn build
+   # or
+   npm run build
+   ```
+
+4. **Run the extension**
+
+   ```bash
+   yarn dev
+   # or
+   npm run dev
+   ```
+
+5. **Open the extension in Chrome**
+
+- Navigate to `chrome://extensions/` in your browser and enable the extension.
+- Enable "Developer mode"
+- Click "Load unpacked"
+- Select the dist folder
+
+6. **Customize the extension**
+
+   Customize the extension according to your preferences.
+
+7. **Have fun!**
+
+## 📄 Custom Rule Format
+
+You can define custom rules in the options panel using:
+
+- Pattern Matching: Regex for titles or URLs
+
+- Domain Filters: Apply rules only to certain domains
+
+- Exclusion Rules: Prevent renaming under specific conditions
+
+## 🎨 Themes
+
+Choose from several built-in themes such as:
+
+- light
+
+- dark
+
+- cupcake
+
+- synthwave
+
+- dracula
+
+...and many more (powered by [daisyUI](https://daisyui.com/))
