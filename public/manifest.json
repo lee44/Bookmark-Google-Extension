@@ -5,8 +5,7 @@
     "description": "Manager for bookmarks",
     "permissions": [
         "bookmarks",
-        "storage",
-        "tabs"
+        "storage"
     ],
     "background": {
         "service_worker": "background.js",

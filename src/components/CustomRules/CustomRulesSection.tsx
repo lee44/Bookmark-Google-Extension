@@ -105,7 +105,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
                 </div>
 
             </div>
-            <div className={`w-full h-[725px] grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7 gap-4 overflow-y-auto pr-2`}>
+            <div className={`w-full h-[600px] grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-7 gap-4 overflow-y-auto pr-2`}>
                 {rules.length > 0 &&
                     rules.map((rule, index) => (
                         <CustomRuleCard key={index} rule={rule} index={index} onUpdateRule={onUpdateRule} onDeleteRule={onDeleteRule} handleEditRule={handleEditRule} />
