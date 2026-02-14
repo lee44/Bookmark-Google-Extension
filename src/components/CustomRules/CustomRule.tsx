@@ -68,7 +68,10 @@ const CustomRuleForm = ({ showForm, setShowForm, newRule, setNewRule, handleAddR
                     </div>
                 </div>
                 <div className="flex gap-1 w-full mt-4">
-                    <Button onClick={handleAddRule} className="btn-primary grow">Save Rule</Button>
+                    <Button onClick={() => {
+                        handleAddRule();
+                        setCurrentExcludedPattern('');
+                    }} className="btn-primary grow">Save Rule</Button>
                     <Button onClick={handleCancelAdd} className="btn-secondary grow">Cancel</Button>
                 </div>
             </div>

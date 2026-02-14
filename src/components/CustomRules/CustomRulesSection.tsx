@@ -31,6 +31,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
         if (index !== -1) {
             onUpdateRule(index, { domain: newRule.domain.trim(), pattern: newRule.pattern.trim(), excludedPattern: newRule.excludedPattern });
             setShowAddForm(false);
+            setNewRule({ domain: '', pattern: '', excludedPattern: [] });
             return;
         }
 
