@@ -63,7 +63,6 @@ const App: React.FC = () => {
       });
 
       showStatus('Settings saved successfully!', 'success');
-      setShowStatusMessage(true);
 
     } catch (error) {
       showStatus('Error saving settings: ' + (error as Error).message, 'error');
@@ -90,6 +89,7 @@ const App: React.FC = () => {
   };
 
   const showStatus = (message: string, type: 'success' | 'error') => {
+    setShowStatusMessage(true);
     setStatusMessage({ message, type });
     setTimeout(() => { setShowStatusMessage(false); }, 5000);
   };
