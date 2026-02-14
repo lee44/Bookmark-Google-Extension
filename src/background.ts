@@ -204,7 +204,7 @@ chrome.bookmarks.onCreated.addListener(async (id: string, bookmark: chrome.bookm
     } catch (error) {
       console.error('Error in bookmark creation handler:', error)
     }
-  }, 30000)
+  }, 10000)
 })
 
 // Background script for the Chrome extension

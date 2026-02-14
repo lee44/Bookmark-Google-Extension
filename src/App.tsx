@@ -40,7 +40,8 @@ const App: React.FC = () => {
       setSettings({
         autoRename: result.autoRename ?? true,
         renamePattern: '{title}',
-        customRules: import.meta.env.MODE === 'development' ? defaultRules : result.customRules
+        // customRules: import.meta.env.MODE === 'development' ? defaultRules : result.customRules
+        customRules: result.customRules
       });
     } catch (error) {
       showStatus('Error loading settings: ' + (error as Error).message, 'error');
@@ -53,6 +54,8 @@ const App: React.FC = () => {
         showStatus('Please enter a rename pattern', 'error');
         return;
       }
+
+      console.log('Saving settings:', settings);
 
       await chrome.storage.sync.set({
         autoRename: settings.autoRename,
@@ -102,18 +105,12 @@ const App: React.FC = () => {
   };
 
   const updateCustomRule = (index: number | number[], updates: Partial<CustomRule>) => {
-    let newRules;
+    // Normalize index to always be an array
+    const indices = Array.isArray(index) ? index : [index];
 
-    if (typeof index === 'number') {
-      index = [index];
-      newRules = settings.customRules.map((rule, i) =>
-        i === index ? { ...rule, ...updates } : rule
-      );
-    } else {
-      newRules = settings.customRules.map((rule, i) =>
-        Array.isArray(index) && index.includes(i) ? { ...rule, ...updates } : rule
-      );
-    }
+    const newRules = settings.customRules.map((rule, i) =>
+      indices.includes(i) ? { ...rule, ...updates } : rule
+    );
 
     updateSettings({ customRules: newRules });
   };
