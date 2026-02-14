@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import type { BookmarkSettings, CustomRule, RenameAllResponse } from './types/types';
 import CustomRulesSection from './components/CustomRules/CustomRulesSection';
-import defaultRules from './test/defaultRules';
 import CleanFolderForm from './components/forms/CleanFolder';
-import RenameAllBookmarksForm from './components/forms/RenameAll';
+import RenameAllBookmarks from './components/forms/RenameAll';
 import Footer from './components/layout/Footer';
 import Nav from './components/layout/Nav';
 import DuplicateRemover from './components/forms/DuplicateRemover';
@@ -152,7 +151,7 @@ const App: React.FC = () => {
 
         <Modal openModal={openRemoveEmptyFolders} setOpenModal={setOpenRemoveEmptyFolders}><EmptyFolderRemover /></Modal>
         <Modal openModal={openRemoveDuplicates} setOpenModal={setOpenRemoveDuplicates}><DuplicateRemover /></Modal>
-        <Modal openModal={openRenameAll} setOpenModal={setOpenRenameAll}><RenameAllBookmarksForm setOpenRenameAllBookmarks={setOpenRenameAll} renameAllBookmarks={renameAllBookmarks} /> </Modal>
+        <Modal openModal={openRenameAll} setOpenModal={setOpenRenameAll}><RenameAllBookmarks setOpenRenameAllBookmarks={setOpenRenameAll} renameAllBookmarks={renameAllBookmarks} /> </Modal>
         <Modal openModal={openCleanFolders} setOpenModal={setOpenCleanFolders}><CleanFolderForm /> </Modal>
 
         <Footer

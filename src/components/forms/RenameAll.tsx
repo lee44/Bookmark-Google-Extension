@@ -1,10 +1,10 @@
 
-interface RenameAllBookmarksFormProps {
+interface RenameAllBookmarksProps {
     setOpenRenameAllBookmarks: React.Dispatch<React.SetStateAction<boolean>>;
     renameAllBookmarks: () => void;
 }
 
-const RenameAllBookmarksForm = ({ setOpenRenameAllBookmarks, renameAllBookmarks }: RenameAllBookmarksFormProps) => {
+const RenameAllBookmarks = ({ setOpenRenameAllBookmarks, renameAllBookmarks }: RenameAllBookmarksProps) => {
     return (
 
         <div className="flex flex-col gap-6">
@@ -12,10 +12,10 @@ const RenameAllBookmarksForm = ({ setOpenRenameAllBookmarks, renameAllBookmarks 
             <p className="text-black text-sm">Are you sure you want to rename all bookmarks?</p>
             <div className="flex gap-2">
                 <button className="btn btn-secondary grow" onClick={() => setOpenRenameAllBookmarks(false)}>Cancel</button>
-                <button className="btn btn-primary grow" onClick={renameAllBookmarks}>Rename</button>
+                <button className="btn btn-primary grow" onClick={() => { renameAllBookmarks(); setOpenRenameAllBookmarks(false); }}>Rename</button>
             </div>
         </div>
     )
 }
 
-export default RenameAllBookmarksForm
+export default RenameAllBookmarks

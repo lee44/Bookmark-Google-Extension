@@ -25,8 +25,8 @@ const Footer: React.FC<FooterProps> = ({
             <Button className="btn-accent" onClick={() => setOpenCleanFolders((prev) => !prev)}>Clean Folder</Button>
             <Button
                 className="btn-neutral"
-                onClick={() => setOpenRenameAll((prev) => !prev)}
-                disabled={isLoading}>
+                onClick={() => !isLoading && setOpenRenameAll((prev) => !prev)}
+            >
                 {isLoading && <span className="loading loading-spinner"></span>}
                 {isLoading ? 'Processing...' : 'Rename All Bookmarks'}
             </Button>

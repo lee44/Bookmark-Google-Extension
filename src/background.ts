@@ -30,8 +30,6 @@ async function getSettings(): Promise<BookmarkSettings> {
 // Function to generate new title based on pattern and rules
 function generateTitle(originalTitle: string, url: string, pattern: string, customRules: CustomRule[] = []): string {
   try {
-    console.log('Generating title for:', { originalTitle, url, pattern })
-
     if (!url || !pattern) {
       console.log('Missing URL or pattern')
 
@@ -41,8 +39,6 @@ function generateTitle(originalTitle: string, url: string, pattern: string, cust
     const urlObj = new URL(url)
     const domain = urlObj.hostname.replace(/^www\./, '')
     const fullDomain = urlObj.hostname
-
-    console.log('Custom Rules:', customRules)
 
     // Check custom rules first
     for (const rule of customRules) {
@@ -56,8 +52,6 @@ function generateTitle(originalTitle: string, url: string, pattern: string, cust
             customTitle = customTitle.replace(pattern, '')
           }
         }
-
-        console.log('Custom title result:', customTitle)
 
         return customTitle
       }
@@ -91,7 +85,6 @@ function applyPattern(pattern: string, title: string, domain: string, url: strin
 async function renameAllBookmarks(): Promise<number> {
   try {
     const settings = await getSettings()
-    console.log('Renaming all bookmarks with settings:', settings)
 
     const bookmarks = await chrome.bookmarks.getTree()
     let processedCount = 0
@@ -152,16 +145,30 @@ async function deleteBookmarksInFolder(folderId: string): Promise<number> {
   }
 }
 
-// Listen for messages from popup
 chrome.runtime.onMessage.addListener((request, _, sendResponse) => {
   console.log('Received message:', request)
 
+  if (request.action === 'deleteBookmarksInFolder') {
+    deleteBookmarksInFolder(request.folderId)
+      .then((result) => {
+        sendResponse({ success: true, deletedCount: result })
+      })
+      .catch((error) => {
+        sendResponse({ success: false, error: error.message })
+      })
+    return true
+  }
+
   if (request.action === 'renameAll') {
     renameAllBookmarks()
-      .then((count) => sendResponse({ success: true, count }))
-      .catch((error) => sendResponse({ success: false, error: error.message }))
-
-    return true // Keep message channel open for async response
+      .then((count) => {
+        sendResponse({ success: true, count: count })
+      })
+      .catch((error) => {
+        console.error('Rename error to be sent:', error)
+        sendResponse({ success: false, error: error.message })
+      })
+    return true
   }
 
   return false
@@ -188,13 +195,10 @@ chrome.bookmarks.onCreated.addListener(async (id: string, bookmark: chrome.bookm
 
     try {
       const settings = await getSettings()
-      console.log('Current settings:', settings)
 
       // Check if auto-rename is enabled and bookmark has URL
       if (settings.autoRename && bookmark.url) {
         const newTitle = generateTitle(bookmark.title || '', bookmark.url, settings.renamePattern, settings.customRules)
-
-        console.log('Generated title:', newTitle)
 
         if (newTitle && newTitle !== bookmark.title) {
           await chrome.bookmarks.update(id, { title: newTitle })
@@ -207,26 +211,10 @@ chrome.bookmarks.onCreated.addListener(async (id: string, bookmark: chrome.bookm
   }, 10000)
 })
 
-// Background script for the Chrome extension
-chrome.runtime.onMessage.addListener((request) => {
-  if (request.action === 'deleteBookmarksInFolder') {
-    deleteBookmarksInFolder(request.folderId)
-      .then((result) => ({ success: true, deletedCount: result }))
-      .catch((error) => ({ success: false, error: error.message }))
-    return true // Keep the message channel open for async response
-  }
-})
-
 // Background script for the bookmark renamer extension
 chrome.action.onClicked.addListener(() => {
   // Open the bookmark manager in a new tab
   chrome.tabs.create({
     url: chrome.runtime.getURL('index.html'),
   })
-})
-
-chrome.runtime.onMessage.addListener((message) => {
-  if (message.action === 'reload') {
-    // chrome.runtime.reload()
-  }
 })
