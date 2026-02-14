@@ -208,7 +208,7 @@ chrome.bookmarks.onCreated.addListener(async (id: string, bookmark: chrome.bookm
     } catch (error) {
       console.error('Error in bookmark creation handler:', error)
     }
-  }, 10000)
+  }, 15000)
 })
 
 // Background script for the bookmark renamer extension

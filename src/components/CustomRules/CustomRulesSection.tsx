@@ -21,6 +21,8 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
     const [newRule, setNewRule] = useState<{ domain: string; pattern: string; excludedPattern: string[] }>({ domain: '', pattern: '', excludedPattern: [] });
 
     const handleAddRule = () => {
+        console.log('Adding/updating rule with data:', newRule);
+
         if (!newRule.domain.trim() || !newRule.pattern.trim()) {
             return;
         }
@@ -31,7 +33,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
         if (index !== -1) {
             onUpdateRule(index, { domain: newRule.domain.trim(), pattern: newRule.pattern.trim(), excludedPattern: newRule.excludedPattern });
             setShowAddForm(false);
-            setNewRule({ domain: '', pattern: '', excludedPattern: [] });
+            setNewRule({ domain: '', pattern: '{title}', excludedPattern: [] });
             return;
         }
 
@@ -42,12 +44,12 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
             enabled: true
         });
 
-        setNewRule({ domain: '', pattern: '', excludedPattern: [] });
+        setNewRule({ domain: '', pattern: '{title}', excludedPattern: [] });
         setShowAddForm(false);
     };
 
     const handleCancelAdd = () => {
-        setNewRule({ domain: '', pattern: '', excludedPattern: [] });
+        setNewRule({ domain: '', pattern: '{title}', excludedPattern: [] });
         setShowAddForm(false);
     };
 
