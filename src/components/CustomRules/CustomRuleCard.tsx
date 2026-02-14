@@ -36,7 +36,7 @@ const CustomRuleCard = ({ rule, index, onUpdateRule, onDeleteRule, handleEditRul
                                 </div>
                                 <div className="w-full">
                                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-                                        Pattern
+                                        Content
                                     </label>
                                     <p className="text-sm text-gray-700 mt-1 font-mono bg-gray-200 px-2 py-1 rounded">
                                         {rule.pattern}
@@ -44,7 +44,7 @@ const CustomRuleCard = ({ rule, index, onUpdateRule, onDeleteRule, handleEditRul
                                 </div>
                                 <div className="w-full grow h-full">
                                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-                                        Excluded Pattern
+                                        Excluded Patterns
                                     </label>
                                     <div className="flex-1">
                                         {rule.excludedPattern.map((pattern, index) => (

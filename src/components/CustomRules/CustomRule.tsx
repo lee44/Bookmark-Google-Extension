@@ -32,14 +32,14 @@ const CustomRuleForm = ({ showForm, setShowForm, newRule, setNewRule, handleAddR
                 <div className="flex flex-col gap-2">
                     <fieldset className="fieldset">
                         <legend className="fieldset-legend text-sm text-black">Domain (e.g. https://youtube.com)</legend>
-                        <input id="newRuleDomain" type="text" required className="input w-full focus:outline-none focus:border-1 focus-within:outline-1 focus-within:outline-offset-0" placeholder="https://www.youtube.com" value={newRule.domain} onChange={(e) => setNewRule(prev => ({ ...prev, domain: e.target.value.replace('https://', '').replace('http://', '') }))} />
+                        <input id="newRuleDomain" type="text" required className="input w-full focus:outline-none focus:border-1 focus-within:outline-1 focus-within:outline-offset-0" placeholder="https://www.youtube.com" value={newRule.domain} onChange={(e) => setNewRule(prev => ({ ...prev, domain: e.target.value.replace('https://', '').replace('http://', '').replace(/\/$/, '') }))} />
                     </fieldset>
                 </div>
                 <div className="flex flex-col gap-2">
                     <fieldset className="fieldset">
-                        <legend className="fieldset-legend text-sm text-black">Rename Pattern</legend>
+                        <legend className="fieldset-legend text-sm text-black">Content</legend>
                         <select defaultValue="{title}" className="select w-full focus:outline-none focus:border-1 focus-within:outline-1 focus-within:outline-offset-0" onChange={(e) => setNewRule(prev => ({ ...prev, pattern: e.target.value }))}>
-                            <option disabled={true}>Pick a Pattern</option>
+                            <option disabled={true}>Pick Content</option>
                             <option value={'{title}'}>Title</option>
                             <option value={'{domain}'}>Domain</option>
                             <option value={'{url}'}>Url</option>
@@ -48,7 +48,7 @@ const CustomRuleForm = ({ showForm, setShowForm, newRule, setNewRule, handleAddR
                 </div>
                 <div className="flex flex-col gap-2">
                     <fieldset className="fieldset">
-                        <legend className="fieldset-legend text-sm text-black">Pattern to Exclude</legend>
+                        <legend className="fieldset-legend text-sm text-black">Excluded Patterns</legend>
                         {
                             newRule.excludedPattern.map((pattern, index) => (
                                 <div key={index} className="join">
