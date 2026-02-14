@@ -34,7 +34,7 @@ const ThemeSwitcher = () => {
         'winter'
     ];
 
-    const [currentTheme, setCurrentTheme] = useState(localStorage.getItem('theme') || 'light')
+    const [currentTheme, setCurrentTheme] = useState(localStorage.getItem('theme') || 'dracula')
     const [isOpen, setIsOpen] = useState(false);
 
     const handleThemeChange = (theme: string) => {
