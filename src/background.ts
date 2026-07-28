@@ -6,24 +6,58 @@ if (process.env.NODE_ENV === 'development') {
   import('../scripts/hmr-client')
 }
 
-// Function to get settings from storage
-async function getSettings(): Promise<BookmarkSettings> {
-  const defaultSettings: BookmarkSettings = {
-    autoRename: true,
-    renamePattern: '{title}',
-    customRules: [],
+const DEFAULT_SETTINGS: BookmarkSettings = {
+  autoRename: true,
+  renamePattern: '{title}',
+  customRules: [],
+}
+
+const BOOKMARK_RENAME_DELAY_MS = 15000
+
+type BackgroundRequest =
+  | { action: 'deleteBookmarksInFolder'; folderId?: string }
+  | { action: 'renameAll' }
+
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Unknown error'
+}
+
+function normalizeCustomRules(value: unknown): CustomRule[] {
+  if (!Array.isArray(value)) {
+    return []
   }
 
+  return value.filter((rule): rule is CustomRule => {
+    if (!rule || typeof rule !== 'object') {
+      return false
+    }
+
+    const candidate = rule as Partial<CustomRule>
+
+    return (
+      typeof candidate.domain === 'string' &&
+      typeof candidate.pattern === 'string' &&
+      typeof candidate.enabled === 'boolean' &&
+      Array.isArray(candidate.excludedPattern)
+    )
+  })
+}
+
+// Function to get settings from storage
+async function getSettings(): Promise<BookmarkSettings> {
   try {
     const result = await chrome.storage.sync.get(['autoRename', 'renamePattern', 'customRules'])
     return {
-      autoRename: result.autoRename ?? defaultSettings.autoRename,
-      renamePattern: result.renamePattern || defaultSettings.renamePattern,
-      customRules: result.customRules || defaultSettings.customRules,
+      autoRename: typeof result.autoRename === 'boolean' ? result.autoRename : DEFAULT_SETTINGS.autoRename,
+      renamePattern:
+        typeof result.renamePattern === 'string' && result.renamePattern.trim()
+          ? result.renamePattern
+          : DEFAULT_SETTINGS.renamePattern,
+      customRules: normalizeCustomRules(result.customRules),
     }
   } catch (error) {
     console.error('Error getting settings:', error)
-    return defaultSettings
+    return DEFAULT_SETTINGS
   }
 }
 
@@ -70,7 +104,21 @@ function generateTitle(originalTitle: string, url: string, pattern: string, cust
 
 // Helper function to check if domain matches rule
 function isDomainMatch(domain: string, fullDomain: string, ruleDomain: string): boolean {
-  return domain.includes(ruleDomain) || fullDomain.includes(ruleDomain) || ruleDomain.includes(domain)
+  const normalizedRuleDomain = ruleDomain.trim().toLowerCase().replace(/^www\./, '')
+
+  if (!normalizedRuleDomain) {
+    return false
+  }
+
+  const normalizedDomain = domain.toLowerCase()
+  const normalizedFullDomain = fullDomain.toLowerCase()
+
+  return (
+    normalizedDomain === normalizedRuleDomain ||
+    normalizedFullDomain === normalizedRuleDomain ||
+    normalizedDomain.endsWith(`.${normalizedRuleDomain}`) ||
+    normalizedFullDomain.endsWith(`.${normalizedRuleDomain}`)
+  )
 }
 
 // Helper function to apply pattern replacements
@@ -145,28 +193,42 @@ async function deleteBookmarksInFolder(folderId: string): Promise<number> {
   }
 }
 
-chrome.runtime.onMessage.addListener((request, _, sendResponse) => {
+async function handleDeleteBookmarksInFolder(request: Extract<BackgroundRequest, { action: 'deleteBookmarksInFolder' }>) {
+  if (!request.folderId) {
+    return { success: false, error: 'Folder ID is required' }
+  }
+
+  const deletedCount = await deleteBookmarksInFolder(request.folderId)
+  return { success: true, deletedCount }
+}
+
+async function handleRenameAllBookmarks() {
+  const count = await renameAllBookmarks()
+  return { success: true, count }
+}
+
+chrome.runtime.onMessage.addListener((request: BackgroundRequest, _, sendResponse) => {
   console.log('Received message:', request)
 
   if (request.action === 'deleteBookmarksInFolder') {
-    deleteBookmarksInFolder(request.folderId)
-      .then((result) => {
-        sendResponse({ success: true, deletedCount: result })
+    handleDeleteBookmarksInFolder(request)
+      .then((response) => {
+        sendResponse(response)
       })
       .catch((error) => {
-        sendResponse({ success: false, error: error.message })
+        sendResponse({ success: false, error: getErrorMessage(error) })
       })
     return true
   }
 
   if (request.action === 'renameAll') {
-    renameAllBookmarks()
-      .then((count) => {
-        sendResponse({ success: true, count: count })
+    handleRenameAllBookmarks()
+      .then((response) => {
+        sendResponse(response)
       })
       .catch((error) => {
         console.error('Rename error to be sent:', error)
-        sendResponse({ success: false, error: error.message })
+        sendResponse({ success: false, error: getErrorMessage(error) })
       })
     return true
   }
@@ -175,17 +237,15 @@ chrome.runtime.onMessage.addListener((request, _, sendResponse) => {
 })
 
 // Initialize extension
-chrome.runtime.onInstalled.addListener(() => {
-  console.log('Bookmark Renamer extension installed')
+chrome.runtime.onInstalled.addListener(async (details) => {
+  console.log('Bookmark Renamer extension installed', details.reason)
 
-  // Set default settings
-  const defaultSettings: BookmarkSettings = {
-    autoRename: true,
-    renamePattern: '{title}',
-    customRules: [],
+  if (details.reason !== 'install') {
+    return
   }
 
-  chrome.storage.sync.set(defaultSettings)
+  // Seed defaults only on first install so updates do not wipe saved rules.
+  await chrome.storage.sync.set(DEFAULT_SETTINGS)
 })
 
 // Listen for bookmark creation
@@ -208,7 +268,7 @@ chrome.bookmarks.onCreated.addListener(async (id: string, bookmark: chrome.bookm
     } catch (error) {
       console.error('Error in bookmark creation handler:', error)
     }
-  }, 15000)
+  }, BOOKMARK_RENAME_DELAY_MS)
 })
 
 // Background script for the bookmark renamer extension

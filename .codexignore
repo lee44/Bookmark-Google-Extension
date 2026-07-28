@@ -1,0 +1,17 @@
+node*modules/
+dist/
+build/
+coverage/
+.cache/
+.next/
+.tmp_processing/
+venv/
+.venv/
+**pycache**/
+*.log
+\_.sqlite
+.claude
+.cursor
+CLAUDE.md
+.claudeignore
+.cursorrules

@@ -38,9 +38,8 @@ const App: React.FC = () => {
       const result = await chrome.storage.sync.get(['autoRename', 'renamePattern', 'customRules']);
       setSettings({
         autoRename: result.autoRename ?? true,
-        renamePattern: '{title}',
-        // customRules: import.meta.env.MODE === 'development' ? defaultRules : result.customRules
-        customRules: result.customRules
+        renamePattern: result.renamePattern ?? '{title}',
+        customRules: Array.isArray(result.customRules) ? result.customRules : []
       });
     } catch (error) {
       showStatus('Error loading settings: ' + (error as Error).message, 'error');

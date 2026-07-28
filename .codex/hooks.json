@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"(New-Object Media.SoundPlayer 'C:\\Users\\Lee\\Downloads\\fahhh.wav').PlaySync()\"",
+            "statusMessage": "Playing sound"
+          }
+        ]
+      }
+    ]
+  }
+}
