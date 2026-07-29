@@ -386,7 +386,7 @@ const DuplicateBookmarkRemover = () => {
             {/* Header */}
             <div className="flex items-center justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-bookmark-icon lucide-bookmark fill-primary"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" /></svg>
-                <h1 className="text-xl font-bold text-gray-800 ml-2">Duplicate Bookmark Remover</h1>
+                <h1 className="text-xl font-bold text-gray-500 ml-2">Duplicate Bookmark Remover</h1>
             </div>
 
             {/* Status Message */}
