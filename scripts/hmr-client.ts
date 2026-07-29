@@ -4,7 +4,7 @@ const RECONNECT_DELAY = 2000
 
 class HMRClient {
   private ws: WebSocket | null = null
-  private reconnectTimer: number | null = null
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null
   //@ts-ignore
   private isConnected = false
 
@@ -50,7 +50,7 @@ class HMRClient {
 
   private scheduleReconnect(): void {
     this.clearReconnectTimer()
-    this.reconnectTimer = window.setTimeout(() => {
+    this.reconnectTimer = setTimeout(() => {
       console.log('🔄 Attempting to reconnect to HMR server...')
       this.connect()
     }, RECONNECT_DELAY)
@@ -64,15 +64,14 @@ class HMRClient {
   }
 
   private reloadExtension(): void {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof window.location !== 'undefined') {
       window.location.reload()
-      // chrome.runtime.sendMessage({ action: 'reload' })
+      return
     }
 
-    // For background script, reload the entire extension
-    // if (typeof chrome !== 'undefined' && chrome.runtime) {
-    //   chrome.runtime.reload()
-    // }
+    if (typeof chrome !== 'undefined' && chrome.runtime?.reload) {
+      chrome.runtime.reload()
+    }
   }
 
   public disconnect(): void {
@@ -88,10 +87,12 @@ class HMRClient {
 if (import.meta.env.MODE === 'development') {
   const hmrClient = new HMRClient()
 
-  // Cleanup on page unload
-  window.addEventListener('beforeunload', () => {
-    hmrClient.disconnect()
-  })
+  if (typeof window !== 'undefined') {
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+      hmrClient.disconnect()
+    })
+  }
 }
 
 export default HMRClient

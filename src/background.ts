@@ -2,7 +2,7 @@ import type { BookmarkSettings, CustomRule } from './types/types'
 
 // Background script for the Chrome extension
 // Import HMR client for development
-if (process.env.NODE_ENV === 'development') {
+if (import.meta.env.MODE === 'development') {
   import('../scripts/hmr-client')
 }
 
@@ -12,7 +12,7 @@ const DEFAULT_SETTINGS: BookmarkSettings = {
   customRules: [],
 }
 
-const BOOKMARK_RENAME_DELAY_MS = 15000
+const BOOKMARK_RENAME_DELAY_MS = 2000
 
 type BackgroundRequest =
   | { action: 'deleteBookmarksInFolder'; folderId?: string }

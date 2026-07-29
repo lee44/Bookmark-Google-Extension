@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Search, Trash2 } from 'lucide-react';
 import Button from '../ui/Button';
 
 interface BookmarkNode {
@@ -112,6 +112,7 @@ const EmptyFolderRemover = () => {
                     onClick={scanForEmptyFolders}
                     disabled={isScanning}
                     className="w-full btn-secondary disabled:bg-gray-300 disabled:text-gray-500"
+                    icon={!isScanning ? Search : undefined}
                 >
                     {isScanning ? (
                         <>
@@ -130,6 +131,7 @@ const EmptyFolderRemover = () => {
                     onClick={removeEmptyFolders}
                     disabled={emptyFolders.length === 0 || isRemoving}
                     className="w-full btn-primary disabled:bg-gray-300 disabled:text-gray-500"
+                    icon={!isRemoving ? Trash2 : undefined}
                 >
                     {isRemoving ? (
                         <>

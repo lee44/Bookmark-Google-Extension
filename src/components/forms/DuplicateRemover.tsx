@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { Bookmark, CircleCheckBig, LoaderCircle } from 'lucide-react';
+import { Bookmark, CircleCheckBig, LoaderCircle, ScanSearch } from 'lucide-react';
 
 // Types
 interface BookmarkItem {
@@ -406,9 +406,9 @@ const DuplicateBookmarkRemover = () => {
             <button
                 onClick={startScanAndRemove}
                 disabled={isRunning}
-                className="w-full bg-gradient-to-r from-primary to-secondary disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium py-3 px-4 rounded-lg transition duration-200 transform focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50 cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 bg-gradient-to-r from-primary to-secondary disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium py-3 px-4 rounded-lg transition duration-200 transform focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50 cursor-pointer"
             >
-                {isRunning && <LoaderCircle />}
+                {isRunning ? <LoaderCircle className="animate-spin" /> : <ScanSearch size={18} />}
                 <span>{isRunning ? 'Processing...' : 'Scan & Remove Duplicates'}</span>
             </button>
 

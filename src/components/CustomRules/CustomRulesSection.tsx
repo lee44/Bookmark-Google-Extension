@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CheckCheck, ListMinus, Plus, Trash2 } from 'lucide-react';
 import type { CustomRule } from '../../types/types';
 import Button from '../ui/Button';
 import CustomRuleForm from './CustomRule';
@@ -19,9 +20,14 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
 }) => {
     const [showAddForm, setShowAddForm] = useState(false);
     const [newRule, setNewRule] = useState<{ domain: string; pattern: string; excludedPattern: string[] }>({ domain: '', pattern: '', excludedPattern: [] });
+    const selectedRuleCount = rules.filter(rule => rule.enabled).length;
 
-    const handleAddRule = () => {
-        console.log('Adding/updating rule with data:', newRule);
+    const handleAddRule = (draftExcludedPattern?: string) => {
+        const trimmedDraftExcludedPattern = draftExcludedPattern?.trim();
+        const excludedPattern = [
+            ...newRule.excludedPattern,
+            ...(trimmedDraftExcludedPattern ? [trimmedDraftExcludedPattern] : [])
+        ].map(pattern => pattern.trim()).filter(Boolean);
 
         if (!newRule.domain.trim() || !newRule.pattern.trim()) {
             return;
@@ -31,7 +37,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
         const index = rules.findIndex(rule => rule.domain === newRule.domain.trim());
 
         if (index !== -1) {
-            onUpdateRule(index, { domain: newRule.domain.trim(), pattern: newRule.pattern.trim(), excludedPattern: newRule.excludedPattern });
+            onUpdateRule(index, { domain: newRule.domain.trim(), pattern: newRule.pattern.trim(), excludedPattern });
             setShowAddForm(false);
             setNewRule({ domain: '', pattern: '{title}', excludedPattern: [] });
             return;
@@ -40,7 +46,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
         onAddRule({
             domain: newRule.domain.trim(),
             pattern: newRule.pattern.trim() || '{title}',
-            excludedPattern: newRule.excludedPattern,
+            excludedPattern,
             enabled: true
         });
 
@@ -85,30 +91,38 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
             <div className="w-full flex items-center justify-between">
                 <h2 className="grow">Custom Rules</h2>
                 <div className="flex items-center gap-2">
-                    <Button
-                        className="btn-primary"
-                        onClick={() => handleSelectAll()}
-                    >Select All
-                    </Button>
-                    <Button
-                        className="btn-secondary"
-                        onClick={() => handleDeSelectAll()}
-                    >Deselect All
-                    </Button>
-                    <Button
-                        className="btn-accent"
-                        onClick={() => handleDeleteSelected()}
-                    >Delete Selected
-                    </Button>
+                    {selectedRuleCount > 0 && (
+                        <>
+                            <Button
+                                className="btn-primary"
+                                icon={CheckCheck}
+                                onClick={() => handleSelectAll()}
+                            >Select All
+                            </Button>
+                            <Button
+                                className="btn-secondary"
+                                icon={ListMinus}
+                                onClick={() => handleDeSelectAll()}
+                            >Deselect All
+                            </Button>
+                            <Button
+                                className="btn-accent"
+                                icon={Trash2}
+                                onClick={() => handleDeleteSelected()}
+                            >Delete Selected
+                            </Button>
+                        </>
+                    )}
                     <Button
                         className="btn-neutral"
+                        icon={Plus}
                         onClick={() => setShowAddForm(true)}
                     >Add Custom Rule
                     </Button>
                 </div>
 
             </div>
-            <div className={`w-full h-[600px] grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-7 gap-4 overflow-y-auto pr-2`}>
+            <div className="grid h-[600px] w-full grid-cols-1 gap-4 overflow-y-auto pr-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {rules.length > 0 &&
                     rules.map((rule, index) => (
                         <CustomRuleCard key={index} rule={rule} index={index} onUpdateRule={onUpdateRule} onDeleteRule={onDeleteRule} handleEditRule={handleEditRule} />

@@ -1,4 +1,4 @@
-import { WebSocketServer } from 'ws'
+import WebSocket, { WebSocketServer } from 'ws'
 import chokidar from 'chokidar'
 import path from 'path'
 
@@ -28,8 +28,8 @@ wss.on('connection', (ws) => {
   })
 })
 
-// Watch for file changes
-const watcher = chokidar.watch(['dist/**/*', 'src/**/*'], {
+// Watch built extension output so reload signals fire only after Vite emits fresh files.
+const watcher = chokidar.watch(['dist/**/*'], {
   ignored: ['**/node_modules/**', '**/.git/**'],
   persistent: true,
 })
@@ -45,13 +45,17 @@ const broadcastReload = () => {
   })
 }
 
-watcher.on('change', (filePath) => {
+const scheduleReload = (filePath) => {
   console.log(`📝 File changed: ${filePath}`)
 
   // Debounce reload signals
   clearTimeout(reloadTimeout)
   reloadTimeout = setTimeout(broadcastReload, RELOAD_DELAY)
-})
+}
+
+watcher.on('add', scheduleReload)
+watcher.on('change', scheduleReload)
+watcher.on('unlink', scheduleReload)
 
 watcher.on('ready', () => {
   console.log('👀 Watching for file changes...')

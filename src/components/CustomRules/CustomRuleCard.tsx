@@ -1,4 +1,4 @@
-import { Edit, Trash2 } from "lucide-react";
+import { Circle, CircleCheckBig, Edit, Trash2 } from "lucide-react";
 import type { CustomRule } from "../../types/types";
 
 interface CustomRuleCardProps {
@@ -10,73 +10,90 @@ interface CustomRuleCardProps {
 }
 
 const CustomRuleCard = ({ rule, index, onUpdateRule, onDeleteRule, handleEditRule }: CustomRuleCardProps) => {
-    return (
-        <div key={index} className="p-2 border border-gray-300 bg-white rounded-lg h-fit">
-            <div className="flex flex-col items-center justify-between gap-2 h-full">
-                <input
-                    type="checkbox"
-                    checked={rule.enabled}
-                    onChange={(e) => {
-                        onUpdateRule(index, { enabled: e.target.checked });
-                    }}
-                    className="checkbox checkbox-primary ml-auto"
-                />
-                <div className="flex items-center space-x-4 flex-1 h-full w-full">
+    const toggleRuleEnabled = () => {
+        onUpdateRule(index, { enabled: !rule.enabled });
+    };
 
-                    <div className="flex-1 min-w-0 h-full">
-                        <div className="flex items-center space-x-6 h-full">
-                            <div className="flex flex-1 flex-col items-center gap-2 h-[235px] justify-between overflow-y-auto">
-                                <div className="w-full">
-                                    <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-                                        Domain
-                                    </label>
-                                    <p className="text-sm text-gray-700 mt-1 font-mono bg-gray-200 px-2 py-1 rounded">
-                                        {rule.domain}
-                                    </p>
-                                </div>
-                                <div className="w-full">
-                                    <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-                                        Content
-                                    </label>
-                                    <p className="text-sm text-gray-700 mt-1 font-mono bg-gray-200 px-2 py-1 rounded">
-                                        {rule.pattern}
-                                    </p>
-                                </div>
-                                <div className="w-full grow h-full">
-                                    <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-                                        Excluded Patterns
-                                    </label>
-                                    <div className="flex-1">
-                                        {rule.excludedPattern.map((pattern, index) => (
-                                            <p key={index} className="text-sm text-gray-700 mt-1 font-mono bg-gray-200 px-2 py-1 rounded">
-                                                {pattern}
-                                            </p>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
+    return (
+        <button
+            type="button"
+            key={index}
+            onClick={toggleRuleEnabled}
+            aria-pressed={rule.enabled}
+            className={`h-fit min-w-0 cursor-pointer rounded-xl border p-3 text-left text-base-content shadow-sm transition-all ${
+                rule.enabled
+                    ? 'border-primary bg-base-300/70 ring-2 ring-primary/40'
+                    : 'border-base-content/20 bg-base-300/70 hover:border-base-content/35'
+            }`}
+        >
+            <div className="flex flex-col gap-3">
+                <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-base-content/55">
+                            Rule
+                        </span>
+                        {rule.enabled ? (
+                            <CircleCheckBig size={18} className="text-primary" />
+                        ) : (
+                            <Circle size={18} className="text-base-content/35" />
+                        )}
+                    </div>
+                    <div className="w-full">
+                        <label className="text-xs font-medium uppercase tracking-wide text-base-content/70">
+                            Domain
+                        </label>
+                        <p className="mt-1 rounded-lg bg-base-300 px-2 py-1 font-mono text-sm text-base-content">
+                            {rule.domain}
+                        </p>
+                    </div>
+                    <div className="w-full">
+                        <label className="text-xs font-medium uppercase tracking-wide text-base-content/70">
+                            Content
+                        </label>
+                        <p className="mt-1 rounded-lg bg-base-300 px-2 py-1 font-mono text-sm text-base-content">
+                            {rule.pattern}
+                        </p>
+                    </div>
+                    <div className="w-full">
+                        <label className="text-xs font-medium uppercase tracking-wide text-base-content/70">
+                            Excluded Patterns
+                        </label>
+                        <div className="mt-1 space-y-1">
+                            {rule.excludedPattern.map((pattern, index) => (
+                                <p key={index} className="rounded-lg bg-base-300 px-2 py-1 font-mono text-sm text-base-content">
+                                    {pattern}
+                                </p>
+                            ))}
                         </div>
                     </div>
                 </div>
 
-                <div className="flex items-center space-x-4 ">
+                <div className="flex items-center justify-center space-x-4">
                     <button
-                        onClick={() => handleEditRule(index)}
-                        className="p-1 text-gray-400 hover:text-primary hover:bg-primary-content rounded-md transition-colors cursor-pointer"
+                        type="button"
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            handleEditRule(index);
+                        }}
+                        className="cursor-pointer rounded-md p-1 text-base-content/50 transition-colors hover:bg-primary/15 hover:text-primary"
                         title="Edit rule"
                     >
                         <Edit size={20} className="" />
                     </button>
                     <button
-                        onClick={() => onDeleteRule(index)}
-                        className="p-1 text-gray-400 hover:text-secondary hover:bg-secondary-content rounded-md transition-colors cursor-pointer"
+                        type="button"
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onDeleteRule(index);
+                        }}
+                        className="cursor-pointer rounded-md p-1 text-base-content/50 transition-colors hover:bg-secondary/15 hover:text-secondary"
                         title="Delete rule"
                     >
                         <Trash2 size={20} className="" />
                     </button>
                 </div>
             </div>
-        </div>
+        </button>
     )
 }
 

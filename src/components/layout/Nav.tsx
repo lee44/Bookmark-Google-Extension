@@ -12,16 +12,18 @@ const Nav = ({ settings, onSettingsChange }: NavProps) => {
             <div className="navbar bg-base-100 shadow-sm px-4 flex justify-between items-center">
                 <h1>Bookmark Manager</h1>
                 <div className="flex gap-4">
-                    <div className="flex gap-2 justify-center items-center">
+                    <label htmlFor="autoRename" className="flex cursor-pointer items-center justify-center gap-2">
                         <input
-                            className="checkbox checkbox-primary"
+                            className="toggle toggle-sm toggle-primary"
                             type="checkbox"
                             id="autoRename"
                             checked={settings.autoRename}
                             onChange={(e) => onSettingsChange({ autoRename: e.target.checked })}
                         />
-                        <label htmlFor="autoRename" className='text-base font-semibold'>Rename New Bookmarks</label>
-                    </div>
+                        <span className='text-sm font-semibold'>
+                            Auto Rename: {settings.autoRename ? 'On' : 'Off'}
+                        </span>
+                    </label>
                     <ThemeSwitcher />
                 </div>
             </div>

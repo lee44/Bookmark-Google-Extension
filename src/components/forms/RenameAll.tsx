@@ -1,4 +1,7 @@
 
+import { PencilRuler, X } from 'lucide-react'
+import Button from '../ui/Button'
+
 interface RenameAllBookmarksProps {
     setOpenRenameAllBookmarks: React.Dispatch<React.SetStateAction<boolean>>;
     renameAllBookmarks: () => void;
@@ -11,8 +14,8 @@ const RenameAllBookmarks = ({ setOpenRenameAllBookmarks, renameAllBookmarks }: R
             <h2 className="text-xl font-bold text-gray-800">Rename All Bookmarks</h2>
             <p className="text-black text-sm">Are you sure you want to rename all bookmarks?</p>
             <div className="flex gap-2">
-                <button className="btn btn-secondary grow" onClick={() => setOpenRenameAllBookmarks(false)}>Cancel</button>
-                <button className="btn btn-primary grow" onClick={() => { renameAllBookmarks(); setOpenRenameAllBookmarks(false); }}>Rename</button>
+                <Button className="btn-secondary grow" icon={X} onClick={() => setOpenRenameAllBookmarks(false)}>Cancel</Button>
+                <Button className="btn-primary grow" icon={PencilRuler} onClick={() => { renameAllBookmarks(); setOpenRenameAllBookmarks(false); }}>Rename</Button>
             </div>
         </div>
     )
