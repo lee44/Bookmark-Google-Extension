@@ -11,8 +11,8 @@ const RenameAllBookmarks = ({ setOpenRenameAllBookmarks, renameAllBookmarks }: R
     return (
 
         <div className="flex flex-col gap-6">
-            <h2 className="text-xl font-bold text-gray-800">Rename All Bookmarks</h2>
-            <p className="text-black text-sm">Are you sure you want to rename all bookmarks?</p>
+            <h2 className="text-xl font-bold text-base-content">Rename All Bookmarks</h2>
+            <p className="text-sm text-base-content/80">Are you sure you want to rename all bookmarks?</p>
             <div className="flex gap-2">
                 <Button className="btn-secondary grow" icon={X} onClick={() => setOpenRenameAllBookmarks(false)}>Cancel</Button>
                 <Button className="btn-primary grow" icon={PencilRuler} onClick={() => { renameAllBookmarks(); setOpenRenameAllBookmarks(false); }}>Rename</Button>

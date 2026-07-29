@@ -66,7 +66,7 @@ const CleanFolderForm = () => {
             const indent = '  '.repeat(depth);
             const prefix = depth > 0 ? '└─ ' : '';
             options.push(
-                <option key={folder.id} value={folder.id} className="text-gray-900">
+                <option key={folder.id} value={folder.id} className="text-base-content">
                     {indent}{prefix}{folder.title}
                 </option>
             );
@@ -142,22 +142,22 @@ const CleanFolderForm = () => {
         <div className="w-full flex flex-col gap-4">
             <div className="flex items-center gap-2 justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-trash2-icon lucide-trash-2 fill-primary"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
-                <h1 className="text-xl font-bold text-gray-800">
+                <h1 className="text-xl font-bold text-base-content">
                     Bookmark Folder Cleaner
                 </h1>
             </div>
 
             <div className="space-y-4">
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="mb-2 block text-sm font-medium text-base-content/80">
                         Select a folder to clean:
                     </label>
                     <select
                         value={selectedFolder}
                         onChange={(e) => setSelectedFolder(e.target.value)}
-                        className="cursor-pointer w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors bg-white text-gray-900 max-h-32 overflow-y-auto"
+                        className="max-h-32 w-full cursor-pointer overflow-y-auto rounded-lg border border-base-300 bg-base-100 p-3 text-base-content transition-colors focus:border-primary focus:ring-2 focus:ring-primary/30"
                     >
-                        <option value="" className="text-gray-500">Choose a folder...</option>
+                        <option value="" className="text-base-content/60">Choose a folder...</option>
                         {renderFolderOptions(folders)}
                     </select>
                 </div>

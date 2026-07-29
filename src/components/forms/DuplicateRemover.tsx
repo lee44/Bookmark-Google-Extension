@@ -224,17 +224,17 @@ const DuplicateBookmarkRemover = () => {
 
         return (
             <div className="">
-                <div className="flex justify-between text-sm text-gray-600 mb-2">
+                <div className="mb-2 flex justify-between text-sm text-base-content/70">
                     <span>Progress</span>
                     <span>{progress.percentage}%</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3">
+                <div className="h-3 w-full rounded-full bg-base-300">
                     <div
                         className="bg-gradient-to-r from-primary to-secondary h-3 rounded-full transition-all duration-300"
                         style={{ width: `${progress.percentage}%` }}
                     />
                 </div>
-                <div className="text-xs text-gray-500 mt-1">{progress.action}</div>
+                <div className="mt-1 text-xs text-base-content/60">{progress.action}</div>
             </div>
         );
     };
@@ -245,13 +245,13 @@ const DuplicateBookmarkRemover = () => {
 
         return (
             <div className="mb-4 grid grid-cols-2 gap-4">
-                <div className="bg-gray-50 p-3 rounded-lg text-center">
-                    <div className="text-2xl font-bold text-gray-700">{stats.totalBookmarks}</div>
-                    <div className="text-xs text-gray-500">Total Bookmarks</div>
+                <div className="rounded-lg bg-base-200 p-3 text-center">
+                    <div className="text-2xl font-bold text-base-content">{stats.totalBookmarks}</div>
+                    <div className="text-xs text-base-content/60">Total Bookmarks</div>
                 </div>
-                <div className="bg-red-50 p-3 rounded-lg text-center">
+                <div className="rounded-lg bg-error/15 p-3 text-center">
                     <div className="text-2xl font-bold text-red-600">{stats.duplicatesFound}</div>
-                    <div className="text-xs text-red-500">Duplicates Found</div>
+                    <div className="text-xs text-error">Duplicates Found</div>
                 </div>
             </div>
         );
@@ -271,7 +271,7 @@ const DuplicateBookmarkRemover = () => {
 
         return (
             <div className="mb-1 text-xs font-mono text-secondary">
-                <span className="text-gray-500">[{entry.timestamp}]</span> {getIcon()} {entry.message}
+                <span className="text-base-content/50">[{entry.timestamp}]</span> {getIcon()} {entry.message}
             </div>
         );
     };
@@ -286,11 +286,11 @@ const DuplicateBookmarkRemover = () => {
         return (
             <div className="">
                 <div className="flex justify-between items-center mb-2">
-                    <h3 className="text-sm font-medium text-gray-700">Removal Log</h3>
+                    <h3 className="text-sm font-medium text-base-content/80">Removal Log</h3>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-3 max-h-40 overflow-y-auto">
+                <div className="max-h-40 overflow-y-auto rounded-lg bg-base-200 p-3">
                     {logs.length === 0 ? (
-                        <div className="text-xs text-gray-400">No logs yet...</div>
+                        <div className="text-xs text-base-content/45">No logs yet...</div>
                     ) : (
                         logs.map(entry => <LogEntryItem key={entry.id} entry={entry} />)
                     )}
@@ -386,7 +386,7 @@ const DuplicateBookmarkRemover = () => {
             {/* Header */}
             <div className="flex items-center justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-bookmark-icon lucide-bookmark fill-primary"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" /></svg>
-                <h1 className="text-xl font-bold text-gray-500 ml-2">Duplicate Bookmark Remover</h1>
+                <h1 className="ml-2 text-xl font-bold text-base-content">Duplicate Bookmark Remover</h1>
             </div>
 
             {/* Status Message */}

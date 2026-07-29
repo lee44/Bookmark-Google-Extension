@@ -92,16 +92,16 @@ const EmptyFolderRemover = () => {
         <>
             <div className="flex items-center justify-center mb-4 gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-trash2-icon lucide-trash-2 fill-primary"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
-                <h1 className="text-xl font-bold text-gray-500">Empty Folder Remover</h1>
+                <h1 className="text-xl font-bold text-base-content">Empty Folder Remover</h1>
             </div>
 
-            <div className="mb-4 p-3 bg-gray-100 rounded-lg">
+            <div className="mb-4 rounded-lg bg-base-200 p-3">
                 <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm font-medium text-gray-700">Empty Folders Found:</span>
+                    <span className="text-sm font-medium text-base-content/80">Empty Folders Found:</span>
                     <span className="text-lg font-bold text-red-600">{emptyFolders.length}</span>
                 </div>
                 {lastScanTime && (
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-base-content/60">
                         Last scan: {lastScanTime}
                     </div>
                 )}
@@ -111,7 +111,7 @@ const EmptyFolderRemover = () => {
                 <Button
                     onClick={scanForEmptyFolders}
                     disabled={isScanning}
-                    className="w-full btn-secondary disabled:bg-gray-300 disabled:text-gray-500"
+                    className="btn-secondary w-full disabled:bg-base-300 disabled:text-base-content/50"
                     icon={!isScanning ? Search : undefined}
                 >
                     {isScanning ? (
@@ -130,7 +130,7 @@ const EmptyFolderRemover = () => {
                 <Button
                     onClick={removeEmptyFolders}
                     disabled={emptyFolders.length === 0 || isRemoving}
-                    className="w-full btn-primary disabled:bg-gray-300 disabled:text-gray-500"
+                    className="btn-primary w-full disabled:bg-base-300 disabled:text-base-content/50"
                     icon={!isRemoving ? Trash2 : undefined}
                 >
                     {isRemoving ? (
@@ -148,12 +148,12 @@ const EmptyFolderRemover = () => {
             </div>
 
             {removedCount > 0 && (
-                <div className="mt-4 p-3 bg-green-100 border border-green-300 rounded-lg">
+                <div className="mt-4 rounded-lg border border-success/30 bg-success/15 p-3">
                     <div className="flex items-center">
                         <svg className="w-5 h-5 text-green-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
-                        <span className="text-green-800 font-medium">
+                        <span className="font-medium text-success">
                             Successfully removed {removedCount} empty folder{removedCount !== 1 ? 's' : ''}!
                         </span>
                     </div>
@@ -162,10 +162,10 @@ const EmptyFolderRemover = () => {
 
             {emptyFolders.length > 0 && (
                 <div className="mt-4">
-                    <h3 className="text-sm font-medium text-gray-700 mb-2">Empty folders to remove:</h3>
-                    <div className="max-h-32 overflow-y-auto bg-gray-100 rounded-lg p-2">
+                    <h3 className="mb-2 text-sm font-medium text-base-content/80">Empty folders to remove:</h3>
+                    <div className="max-h-32 overflow-y-auto rounded-lg bg-base-200 p-2">
                         {emptyFolders.map((folder) => (
-                            <div key={folder.id} className="text-xs text-gray-600 py-1 border-b border-gray-200 last:border-b-0">
+                            <div key={folder.id} className="border-b border-base-300 py-1 text-xs text-base-content/70 last:border-b-0">
                                 📁 {folder.title || 'Untitled Folder'}
                             </div>
                         ))}
@@ -173,7 +173,7 @@ const EmptyFolderRemover = () => {
                 </div>
             )}
 
-            <div className="mt-4 text-xs text-gray-500 text-center">
+            <div className="mt-4 text-center text-xs text-base-content/60">
                 This only removes completely empty bookmark folders.
                 Folders with bookmarks or non-empty subfolders are preserved.
             </div>
