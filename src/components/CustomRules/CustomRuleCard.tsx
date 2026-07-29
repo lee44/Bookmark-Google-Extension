@@ -1,29 +1,34 @@
-import { Circle, CircleCheckBig, Edit, Trash2 } from "lucide-react";
+import { Edit, ToggleLeft, ToggleRight, Trash2 } from "lucide-react";
 import type { CustomRule } from "../../types/types";
 
 interface CustomRuleCardProps {
     rule: CustomRule;
     index: number;
+    isSelected: boolean;
+    onSelectRule: (index: number) => void;
     onUpdateRule: (index: number, updates: Partial<CustomRule>) => void;
     onDeleteRule: (index: number) => void;
     handleEditRule: (index: number) => void;
 }
 
-const CustomRuleCard = ({ rule, index, onUpdateRule, onDeleteRule, handleEditRule }: CustomRuleCardProps) => {
+const CustomRuleCard = ({ rule, index, isSelected, onSelectRule, onUpdateRule, onDeleteRule, handleEditRule }: CustomRuleCardProps) => {
     const toggleRuleEnabled = () => {
         onUpdateRule(index, { enabled: !rule.enabled });
     };
 
     return (
-        <button
-            type="button"
+        <div
             key={index}
-            onClick={toggleRuleEnabled}
-            aria-pressed={rule.enabled}
+            onMouseDown={(event) => {
+                event.preventDefault();
+            }}
+            onClick={() => onSelectRule(index)}
             className={`h-fit min-w-0 cursor-pointer rounded-xl border p-3 text-left text-base-content shadow-sm transition-all ${
-                rule.enabled
-                    ? 'border-primary bg-base-300/70 ring-2 ring-primary/40'
-                    : 'border-base-content/20 bg-base-300/70 hover:border-base-content/35'
+                isSelected
+                    ? 'border-secondary bg-base-300/80 ring-2 ring-secondary/35'
+                    : rule.enabled
+                        ? 'border-base-content/20 bg-base-300/70'
+                        : 'border-base-content/20 bg-base-300/70 hover:border-base-content/35'
             }`}
         >
             <div className="flex flex-col gap-3">
@@ -32,11 +37,27 @@ const CustomRuleCard = ({ rule, index, onUpdateRule, onDeleteRule, handleEditRul
                         <span className="text-xs font-semibold uppercase tracking-[0.18em] text-base-content/55">
                             Rule
                         </span>
-                        {rule.enabled ? (
-                            <CircleCheckBig size={18} className="text-primary" />
-                        ) : (
-                            <Circle size={18} className="text-base-content/35" />
-                        )}
+                        <button
+                            type="button"
+                            onMouseDown={(event) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                            }}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                toggleRuleEnabled();
+                            }}
+                            aria-pressed={rule.enabled}
+                            aria-label={rule.enabled ? "Set rule inactive" : "Set rule active"}
+                            className="cursor-pointer rounded-full p-1.5 text-base-content/50 transition-colors hover:bg-primary/15 hover:text-primary"
+                            title={rule.enabled ? "Set rule inactive" : "Set rule active"}
+                        >
+                            {rule.enabled ? (
+                                <ToggleRight size={28} className="text-primary" />
+                            ) : (
+                                <ToggleLeft size={28} className="text-base-content/35" />
+                            )}
+                        </button>
                     </div>
                     <div className="w-full">
                         <label className="text-xs font-medium uppercase tracking-wide text-base-content/70">
@@ -93,7 +114,7 @@ const CustomRuleCard = ({ rule, index, onUpdateRule, onDeleteRule, handleEditRul
                     </button>
                 </div>
             </div>
-        </button>
+        </div>
     )
 }
 

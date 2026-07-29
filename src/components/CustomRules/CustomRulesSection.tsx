@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCheck, ListMinus, Plus, Trash2 } from 'lucide-react';
 import type { CustomRule } from '../../types/types';
 import Button from '../ui/Button';
@@ -20,7 +20,12 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
 }) => {
     const [showAddForm, setShowAddForm] = useState(false);
     const [newRule, setNewRule] = useState<{ domain: string; pattern: string; excludedPattern: string[] }>({ domain: '', pattern: '', excludedPattern: [] });
-    const selectedRuleCount = rules.filter(rule => rule.enabled).length;
+    const [selectedRuleIndices, setSelectedRuleIndices] = useState<number[]>([]);
+    const selectedRuleCount = selectedRuleIndices.length;
+
+    useEffect(() => {
+        setSelectedRuleIndices(prev => prev.filter(index => index < rules.length));
+    }, [rules.length]);
 
     const handleAddRule = (draftExcludedPattern?: string) => {
         const trimmedDraftExcludedPattern = draftExcludedPattern?.trim();
@@ -72,18 +77,24 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
     };
 
     const handleDeleteSelected = () => {
-        const selectedIndices = rules.map((_, index) => index).filter(index => rules[index].enabled);
-        onDeleteRule(selectedIndices);
+        onDeleteRule(selectedRuleIndices);
+        setSelectedRuleIndices([]);
     };
 
     const handleSelectAll = () => {
-        const allIndices = rules.map((_, index) => index);
-        onUpdateRule(allIndices, { enabled: true });
+        setSelectedRuleIndices(rules.map((_, index) => index));
     };
 
     const handleDeSelectAll = () => {
-        const allIndices = rules.map((_, index) => index);
-        onUpdateRule(allIndices, { enabled: false });
+        setSelectedRuleIndices([]);
+    };
+
+    const handleSelectRule = (index: number) => {
+        setSelectedRuleIndices(prev =>
+            prev.includes(index)
+                ? prev.filter(selectedIndex => selectedIndex !== index)
+                : [...prev, index]
+        );
     };
 
     return (
@@ -125,7 +136,16 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
             <div className="grid h-[600px] w-full grid-cols-1 gap-4 overflow-y-auto pr-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {rules.length > 0 &&
                     rules.map((rule, index) => (
-                        <CustomRuleCard key={index} rule={rule} index={index} onUpdateRule={onUpdateRule} onDeleteRule={onDeleteRule} handleEditRule={handleEditRule} />
+                        <CustomRuleCard
+                            key={index}
+                            rule={rule}
+                            index={index}
+                            isSelected={selectedRuleIndices.includes(index)}
+                            onSelectRule={handleSelectRule}
+                            onUpdateRule={onUpdateRule}
+                            onDeleteRule={onDeleteRule}
+                            handleEditRule={handleEditRule}
+                        />
                     ))
 
                 }
