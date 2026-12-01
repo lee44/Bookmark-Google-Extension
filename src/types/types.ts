@@ -9,6 +9,7 @@ export interface CustomRule {
   pattern: string
   excludedPattern: string[]
   caseSensitiveExclusions?: boolean
+  regexExclusions?: boolean
   enabled: boolean
 }
 

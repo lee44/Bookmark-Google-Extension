@@ -11,12 +11,14 @@ interface CustomRuleFormProps {
         pattern: string;
         excludedPattern: string[];
         caseSensitiveExclusions?: boolean;
+        regexExclusions?: boolean;
     }
     setNewRule: React.Dispatch<React.SetStateAction<{
         domain: string;
         pattern: string;
         excludedPattern: string[];
         caseSensitiveExclusions?: boolean;
+        regexExclusions?: boolean;
     }>>
     handleAddRule: (draftExcludedPattern?: string) => void
     handleCancelAdd: () => void
@@ -24,6 +26,23 @@ interface CustomRuleFormProps {
 
 const CustomRuleForm = ({ showForm, setShowForm, newRule, setNewRule, handleAddRule, handleCancelAdd }: CustomRuleFormProps) => {
     const [draftExcludedPattern, setDraftExcludedPattern] = useState('');
+    const [regexError, setRegexError] = useState('');
+
+    const saveRule = () => {
+        if (newRule.regexExclusions) {
+            const patterns = [...newRule.excludedPattern, draftExcludedPattern.trim()].filter(Boolean);
+
+            try {
+                patterns.forEach(pattern => new RegExp(pattern));
+            } catch (error) {
+                setRegexError(error instanceof Error ? error.message : 'Invalid regular expression');
+                return;
+            }
+        }
+
+        setRegexError('');
+        handleAddRule(draftExcludedPattern);
+    };
 
     const appendExcludedPatternField = () => {
         const trimmedDraftExcludedPattern = draftExcludedPattern.trim();
@@ -46,6 +65,7 @@ const CustomRuleForm = ({ showForm, setShowForm, newRule, setNewRule, handleAddR
     useEffect(() => {
         if (!showForm) {
             setDraftExcludedPattern('');
+            setRegexError('');
         }
     }, [showForm]);
 
@@ -65,7 +85,10 @@ const CustomRuleForm = ({ showForm, setShowForm, newRule, setNewRule, handleAddR
                         <div className="mt-2 flex gap-1">{['{title}', '{domain}', '{url}'].map(token => <button type="button" className="btn btn-xs" key={token} onClick={() => setNewRule(prev => ({ ...prev, pattern: `${prev.pattern}${prev.pattern ? ' ' : ''}${token}` }))}>{token}</button>)}</div>
                     </fieldset>
                 </div>
-                <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="checkbox checkbox-sm" checked={Boolean(newRule.caseSensitiveExclusions)} onChange={(e) => setNewRule(prev => ({ ...prev, caseSensitiveExclusions: e.target.checked }))} />Case-sensitive exclusions</label>
+                <div className="flex flex-wrap gap-4">
+                    <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="checkbox checkbox-sm" checked={Boolean(newRule.regexExclusions)} onChange={(e) => { setRegexError(''); setNewRule(prev => ({ ...prev, regexExclusions: e.target.checked })); }} />Use regular expressions</label>
+                    <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="checkbox checkbox-sm" checked={Boolean(newRule.caseSensitiveExclusions)} onChange={(e) => setNewRule(prev => ({ ...prev, caseSensitiveExclusions: e.target.checked }))} />Case-sensitive exclusions</label>
+                </div>
                 <div className="flex flex-col gap-2">
                     <fieldset className="fieldset">
                         <legend className="fieldset-legend text-sm text-base-content">Excluded Patterns</legend>
@@ -89,7 +112,7 @@ const CustomRuleForm = ({ showForm, setShowForm, newRule, setNewRule, handleAddR
                     </fieldset>
                     <div className="flex flex-col gap-2">
                         <label className="input input-bordered w-full border-base-300 bg-base-100 text-base-content focus:outline-none focus:border-0 focus-within:outline-1 focus-within:outline-offset-0 focus-within:outline-secondary focus-within:border-0 validator">
-                            <input className="" type="text" placeholder="Pattern" required onChange={(e) => setDraftExcludedPattern(e.target.value)} value={draftExcludedPattern} />
+                            <input className="" type="text" placeholder={newRule.regexExclusions ? '^Prefix|Suffix$' : 'Pattern'} required onChange={(e) => { setDraftExcludedPattern(e.target.value); setRegexError(''); }} value={draftExcludedPattern} />
                         </label>
                         <button
                             type="button"
@@ -100,11 +123,10 @@ const CustomRuleForm = ({ showForm, setShowForm, newRule, setNewRule, handleAddR
                             <Plus size={16} />
                         </button>
                     </div>
+                    {regexError && <p role="alert" className="text-sm text-error">Invalid regular expression: {regexError}</p>}
                 </div>
                 <div className="flex gap-1 w-full mt-4">
-                    <Button onClick={() => {
-                        handleAddRule(draftExcludedPattern);
-                    }} className="btn-primary grow" icon={Save}>Save Rule</Button>
+                    <Button onClick={saveRule} className="btn-primary grow" icon={Save}>Save Rule</Button>
                     <Button onClick={handleCancelAdd} className="btn-secondary grow" icon={X}>Cancel</Button>
                 </div>
             </div>

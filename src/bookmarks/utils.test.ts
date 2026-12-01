@@ -51,4 +51,18 @@ describe('title rules', () => {
       domain: 'example.com', pattern: '{title}', excludedPattern: ['Ad '], enabled: true, caseSensitiveExclusions: true,
     }])).toBe('ad Story')
   })
+
+  it('supports regular expressions for exclusions', () => {
+    expect(generateBookmarkTitle('Watch Story | Example', 'https://example.com', '{title}', [{
+      domain: 'example.com', pattern: '{title}', excludedPattern: ['^Watch\\s+', '\\s+\\|\\s+Example$'],
+      enabled: true, regexExclusions: true,
+    }])).toBe('Story')
+  })
+
+  it('applies regex exclusions case-sensitively when requested', () => {
+    expect(generateBookmarkTitle('AD Ad Story', 'https://example.com', '{title}', [{
+      domain: 'example.com', pattern: '{title}', excludedPattern: ['Ad\\s+'], enabled: true,
+      regexExclusions: true, caseSensitiveExclusions: true,
+    }])).toBe('AD Story')
+  })
 })

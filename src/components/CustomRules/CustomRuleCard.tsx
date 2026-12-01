@@ -77,7 +77,7 @@ const CustomRuleCard = ({ rule, index, isSelected, onSelectRule, onUpdateRule, o
                     </div>
                     <div className="w-full">
                         <label className="text-xs font-medium uppercase tracking-wide text-base-content/70">
-                            Excluded Patterns
+                            Excluded Patterns {rule.regexExclusions && <span className="badge badge-sm badge-secondary ml-1">Regex</span>}
                         </label>
                         <div className="mt-1 space-y-1">
                             {rule.excludedPattern.map((pattern, index) => (

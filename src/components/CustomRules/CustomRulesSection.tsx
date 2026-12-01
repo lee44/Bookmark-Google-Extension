@@ -21,7 +21,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
     onReorderRules
 }) => {
     const [showAddForm, setShowAddForm] = useState(false);
-    const [newRule, setNewRule] = useState<{ domain: string; pattern: string; excludedPattern: string[]; caseSensitiveExclusions?: boolean }>({ domain: '', pattern: '', excludedPattern: [] });
+    const [newRule, setNewRule] = useState<{ domain: string; pattern: string; excludedPattern: string[]; caseSensitiveExclusions?: boolean; regexExclusions?: boolean }>({ domain: '', pattern: '', excludedPattern: [] });
     const [draggedRule, setDraggedRule] = useState<number | null>(null);
     const [selectedRuleIndices, setSelectedRuleIndices] = useState<number[]>([]);
     const selectedRuleCount = selectedRuleIndices.length;
@@ -45,7 +45,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
         const index = rules.findIndex(rule => rule.domain === newRule.domain.trim());
 
         if (index !== -1) {
-            onUpdateRule(index, { domain: newRule.domain.trim(), pattern: newRule.pattern.trim(), excludedPattern, caseSensitiveExclusions: newRule.caseSensitiveExclusions });
+            onUpdateRule(index, { domain: newRule.domain.trim(), pattern: newRule.pattern.trim(), excludedPattern, caseSensitiveExclusions: newRule.caseSensitiveExclusions, regexExclusions: newRule.regexExclusions });
             setShowAddForm(false);
             setNewRule({ domain: '', pattern: '{title}', excludedPattern: [] });
             return;
@@ -56,7 +56,8 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
             pattern: newRule.pattern.trim() || '{title}',
             excludedPattern,
             enabled: true
-            , caseSensitiveExclusions: newRule.caseSensitiveExclusions
+            , caseSensitiveExclusions: newRule.caseSensitiveExclusions,
+            regexExclusions: newRule.regexExclusions
         });
 
         setNewRule({ domain: '', pattern: '{title}', excludedPattern: [] });
@@ -75,7 +76,8 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
             domain: ruleToEdit.domain,
             pattern: ruleToEdit.pattern,
             excludedPattern: ruleToEdit.excludedPattern
-            , caseSensitiveExclusions: ruleToEdit.caseSensitiveExclusions
+            , caseSensitiveExclusions: ruleToEdit.caseSensitiveExclusions,
+            regexExclusions: ruleToEdit.regexExclusions
         });
 
         setShowAddForm(true);

@@ -112,9 +112,15 @@ export function generateBookmarkTitle(
     if (!rule) return applyPattern(pattern, originalTitle, domain, rawUrl)
 
     return rule.excludedPattern.reduce(
-      (title, excludedPattern) => rule.caseSensitiveExclusions
-        ? title.replaceAll(excludedPattern, '')
-        : title.replace(new RegExp(excludedPattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ''),
+      (title, excludedPattern) => {
+        if (rule.regexExclusions) {
+          return title.replace(new RegExp(excludedPattern, rule.caseSensitiveExclusions ? 'g' : 'gi'), '')
+        }
+
+        return rule.caseSensitiveExclusions
+          ? title.replaceAll(excludedPattern, '')
+          : title.replace(new RegExp(excludedPattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '')
+      },
       applyPattern(rule.pattern, originalTitle, domain, rawUrl),
     ).trim()
   } catch {
