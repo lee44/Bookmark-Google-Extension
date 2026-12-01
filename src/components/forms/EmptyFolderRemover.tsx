@@ -4,6 +4,7 @@ import Button from '../ui/Button';
 import type { BookmarkWithDepth } from '@/bookmarks/types';
 import { findEmptyFolders } from '@/bookmarks/utils';
 import { removeBookmark } from '@/bookmarks/api';
+import { recordHistory } from '@/bookmarks/history';
 
 const EmptyFolderRemover = () => {
     const [emptyFolders, setEmptyFolders] = useState<BookmarkWithDepth[]>([]);
@@ -34,6 +35,7 @@ const EmptyFolderRemover = () => {
         let removed = 0;
 
         try {
+            await recordHistory('Remove empty folders', await chrome.bookmarks.getTree());
             // Sort by depth (deepest first) to avoid issues with parent-child relationships
             const sortedFolders = [...emptyFolders].sort((a, b) => b.depth - a.depth);
 

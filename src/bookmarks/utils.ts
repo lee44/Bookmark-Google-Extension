@@ -1,11 +1,26 @@
 import type { BookmarkItem, BookmarkWithDepth, DuplicateGroup } from './types'
 import type { CustomRule } from '@/types/types'
 
-export function normalizeUrl(rawUrl: string): string {
+export interface UrlNormalizationOptions {
+  ignoreHash?: boolean
+  ignoreTrailingSlash?: boolean
+  ignoreProtocol?: boolean
+  ignoreTrackingParameters?: boolean
+}
+
+const TRACKING_PARAMETER = /^(utm_.+|fbclid|gclid|mc_cid|mc_eid)$/i
+
+export function normalizeUrl(rawUrl: string, options: UrlNormalizationOptions = {}): string {
   try {
     const url = new URL(rawUrl)
     url.hostname = url.hostname.toLowerCase()
-    url.hash = ''
+    if (options.ignoreHash !== false) url.hash = ''
+
+    if (options.ignoreTrackingParameters) {
+      Array.from(url.searchParams.keys()).forEach((key) => {
+        if (TRACKING_PARAMETER.test(key)) url.searchParams.delete(key)
+      })
+    }
 
     const sortedEntries = Array.from(url.searchParams.entries()).sort(([leftKey, leftValue], [rightKey, rightValue]) => {
       return leftKey.localeCompare(rightKey) || leftValue.localeCompare(rightValue)
@@ -16,7 +31,10 @@ export function normalizeUrl(rawUrl: string): string {
       url.searchParams.append(key, value)
     }
 
-    return url.toString()
+    let normalized = url.toString()
+    if (options.ignoreProtocol) normalized = normalized.replace(/^https?:\/\//, '')
+    if (options.ignoreTrailingSlash) normalized = normalized.replace(/\/$/, '')
+    return normalized
   } catch {
     return rawUrl.trim()
   }
@@ -37,12 +55,12 @@ export function flattenBookmarks(nodes: BookmarkItem[]): BookmarkItem[] {
   return bookmarks
 }
 
-export function findDuplicateGroups(bookmarks: BookmarkItem[]): DuplicateGroup[] {
+export function findDuplicateGroups(bookmarks: BookmarkItem[], options: UrlNormalizationOptions = {}): DuplicateGroup[] {
   const groups = new Map<string, BookmarkItem[]>()
 
   for (const bookmark of bookmarks) {
     if (!bookmark.url) continue
-    const key = normalizeUrl(bookmark.url)
+    const key = normalizeUrl(bookmark.url, options)
     groups.set(key, [...(groups.get(key) ?? []), bookmark])
   }
 
@@ -94,7 +112,9 @@ export function generateBookmarkTitle(
     if (!rule) return applyPattern(pattern, originalTitle, domain, rawUrl)
 
     return rule.excludedPattern.reduce(
-      (title, excludedPattern) => title.replaceAll(excludedPattern, ''),
+      (title, excludedPattern) => rule.caseSensitiveExclusions
+        ? title.replaceAll(excludedPattern, '')
+        : title.replace(new RegExp(excludedPattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ''),
       applyPattern(rule.pattern, originalTitle, domain, rawUrl),
     ).trim()
   } catch {

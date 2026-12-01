@@ -132,6 +132,18 @@ async function handleRenameAllBookmarks() {
   return { success: true, count }
 }
 
+async function setMaintenanceSchedule(days: number) {
+  await chrome.alarms.clear('bookmark-maintenance')
+  await chrome.action.setBadgeText({ text: '' })
+  if (days > 0) {
+    await chrome.alarms.create('bookmark-maintenance', {
+      delayInMinutes: days * 24 * 60,
+      periodInMinutes: days * 24 * 60,
+    })
+  }
+  return { success: true }
+}
+
 chrome.runtime.onMessage.addListener((request: BackgroundRequest, _, sendResponse) => {
   console.log('Received message:', request)
 
@@ -158,7 +170,19 @@ chrome.runtime.onMessage.addListener((request: BackgroundRequest, _, sendRespons
     return true
   }
 
+  if (request.action === 'setMaintenanceSchedule') {
+    setMaintenanceSchedule(request.days).then(sendResponse)
+    return true
+  }
+
   return false
+})
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name !== 'bookmark-maintenance') return
+  await chrome.action.setBadgeBackgroundColor({ color: '#f59e0b' })
+  await chrome.action.setBadgeText({ text: '!' })
+  await chrome.storage.local.set({ maintenanceDueAt: Date.now() })
 })
 
 // Initialize extension

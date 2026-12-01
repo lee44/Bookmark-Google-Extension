@@ -8,6 +8,7 @@ export interface CustomRule {
   domain: string
   pattern: string
   excludedPattern: string[]
+  caseSensitiveExclusions?: boolean
   enabled: boolean
 }
 
@@ -26,8 +27,10 @@ export interface DeleteBookmarksResponse {
 export type BackgroundRequest =
   | { action: 'deleteBookmarksInFolder'; folderId: string }
   | { action: 'renameAll' }
+  | { action: 'setMaintenanceSchedule'; days: number }
 
 export interface BackgroundResponseMap {
   deleteBookmarksInFolder: DeleteBookmarksResponse
   renameAll: RenameAllResponse
+  setMaintenanceSchedule: { success: boolean }
 }

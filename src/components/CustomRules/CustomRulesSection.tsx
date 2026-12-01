@@ -10,16 +10,19 @@ interface CustomRulesSectionProps {
     onAddRule: (rule: CustomRule) => void;
     onUpdateRule: (index: number | number[], updates: Partial<CustomRule>) => void;
     onDeleteRule: (index: number | number[]) => void;
+    onReorderRules: (from: number, to: number) => void;
 }
 
 const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
     rules,
     onAddRule,
     onUpdateRule,
-    onDeleteRule
+    onDeleteRule,
+    onReorderRules
 }) => {
     const [showAddForm, setShowAddForm] = useState(false);
-    const [newRule, setNewRule] = useState<{ domain: string; pattern: string; excludedPattern: string[] }>({ domain: '', pattern: '', excludedPattern: [] });
+    const [newRule, setNewRule] = useState<{ domain: string; pattern: string; excludedPattern: string[]; caseSensitiveExclusions?: boolean }>({ domain: '', pattern: '', excludedPattern: [] });
+    const [draggedRule, setDraggedRule] = useState<number | null>(null);
     const [selectedRuleIndices, setSelectedRuleIndices] = useState<number[]>([]);
     const selectedRuleCount = selectedRuleIndices.length;
 
@@ -42,7 +45,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
         const index = rules.findIndex(rule => rule.domain === newRule.domain.trim());
 
         if (index !== -1) {
-            onUpdateRule(index, { domain: newRule.domain.trim(), pattern: newRule.pattern.trim(), excludedPattern });
+            onUpdateRule(index, { domain: newRule.domain.trim(), pattern: newRule.pattern.trim(), excludedPattern, caseSensitiveExclusions: newRule.caseSensitiveExclusions });
             setShowAddForm(false);
             setNewRule({ domain: '', pattern: '{title}', excludedPattern: [] });
             return;
@@ -53,6 +56,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
             pattern: newRule.pattern.trim() || '{title}',
             excludedPattern,
             enabled: true
+            , caseSensitiveExclusions: newRule.caseSensitiveExclusions
         });
 
         setNewRule({ domain: '', pattern: '{title}', excludedPattern: [] });
@@ -71,6 +75,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
             domain: ruleToEdit.domain,
             pattern: ruleToEdit.pattern,
             excludedPattern: ruleToEdit.excludedPattern
+            , caseSensitiveExclusions: ruleToEdit.caseSensitiveExclusions
         });
 
         setShowAddForm(true);
@@ -136,8 +141,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
             <div className="grid h-[600px] w-full grid-cols-1 gap-4 overflow-y-auto pr-2 sm:grid-cols-2 2xl:grid-cols-3">
                 {rules.length > 0 &&
                     rules.map((rule, index) => (
-                        <CustomRuleCard
-                            key={index}
+                        <div key={`${rule.domain}-${index}`} draggable onDragStart={() => setDraggedRule(index)} onDragOver={(event) => event.preventDefault()} onDrop={() => { if (draggedRule !== null && draggedRule !== index) onReorderRules(draggedRule, index); setDraggedRule(null) }} className="cursor-grab active:cursor-grabbing"><CustomRuleCard
                             rule={rule}
                             index={index}
                             isSelected={selectedRuleIndices.includes(index)}
@@ -145,7 +149,7 @@ const CustomRulesSection: React.FC<CustomRulesSectionProps> = ({
                             onUpdateRule={onUpdateRule}
                             onDeleteRule={onDeleteRule}
                             handleEditRule={handleEditRule}
-                        />
+                        /></div>
                     ))
 
                 }

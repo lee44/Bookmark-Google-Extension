@@ -3,7 +3,8 @@
   "name": "Bookmark Manager",
   "version": "1.0.2",
   "description": "Manager for bookmarks",
-  "permissions": ["bookmarks", "storage"],
+  "permissions": ["bookmarks", "storage", "alarms"],
+  "host_permissions": ["http://*/*", "https://*/*"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

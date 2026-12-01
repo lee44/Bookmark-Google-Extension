@@ -32,6 +32,7 @@ const DuplicateBookmarkRemover = () => {
   const [totalBookmarks, setTotalBookmarks] = useState(0)
   const [result, setResult] = useState<RemovalResult | null>(null)
   const [error, setError] = useState('')
+  const [matching, setMatching] = useState({ tracking: true, protocol: true, trailingSlash: true, sameTitle: false })
   const duplicateCount = groups.reduce((total, group) => total + group.bookmarks.length - 1, 0)
 
   const scan = async () => {
@@ -39,7 +40,20 @@ const DuplicateBookmarkRemover = () => {
     setError('')
     try {
       const bookmarks = flattenBookmarks(await chrome.bookmarks.getTree() as BookmarkItem[])
-      const duplicateGroups = findDuplicateGroups(bookmarks)
+      const urlGroups = findDuplicateGroups(bookmarks, {
+        ignoreTrackingParameters: matching.tracking,
+        ignoreProtocol: matching.protocol,
+        ignoreTrailingSlash: matching.trailingSlash,
+      })
+      const titleGroups = matching.sameTitle
+        ? Array.from(bookmarks.reduce((map, bookmark) => {
+            const key = bookmark.title.trim().toLowerCase()
+            if (key) map.set(key, [...(map.get(key) ?? []), bookmark])
+            return map
+          }, new Map<string, BookmarkItem[]>()), ([title, titleBookmarks]) => ({ normalizedUrl: `title:${title}`, bookmarks: titleBookmarks }))
+            .filter((group) => group.bookmarks.length > 1 && new Set(group.bookmarks.map((bookmark) => bookmark.url)).size > 1)
+        : []
+      const duplicateGroups = [...urlGroups, ...titleGroups]
       setTotalBookmarks(bookmarks.length)
       setGroups(duplicateGroups)
       setKeepByGroup(Object.fromEntries(duplicateGroups.map((group) => [group.normalizedUrl, group.bookmarks[0].id])))
@@ -82,6 +96,12 @@ const DuplicateBookmarkRemover = () => {
   return <div className="flex flex-col gap-4">
     <div className="flex items-center justify-center gap-2"><ScanSearch size={20} className="text-primary" /><h1 className="text-xl font-bold text-base-content">Duplicate Bookmark Remover</h1></div>
     <p className="text-sm text-base-content/70">Scan first, review every duplicate group, then choose which bookmark to keep before deleting anything.</p>
+    <fieldset className="rounded-lg bg-base-200 p-3"><legend className="px-1 text-xs font-semibold">Matching options</legend><div className="grid gap-2 text-sm sm:grid-cols-2">{[
+      ['tracking', 'Ignore tracking parameters'],
+      ['protocol', 'Treat HTTP and HTTPS alike'],
+      ['trailingSlash', 'Ignore trailing slashes'],
+      ['sameTitle', 'Find same title, different URL'],
+    ].map(([key, label]) => <label key={key} className="flex cursor-pointer items-center gap-2"><input type="checkbox" className="checkbox checkbox-sm" checked={matching[key as keyof typeof matching]} onChange={(event) => setMatching((previous) => ({ ...previous, [key]: event.target.checked }))} />{label}</label>)}</div></fieldset>
     {(totalBookmarks > 0 || groups.length > 0) && <div className="grid grid-cols-2 gap-3">
       <div className="rounded-lg bg-base-200 p-3 text-center"><strong className="block text-2xl">{totalBookmarks}</strong><span className="text-xs text-base-content/60">Bookmarks scanned</span></div>
       <div className="rounded-lg bg-error/15 p-3 text-center"><strong className="block text-2xl text-error">{duplicateCount}</strong><span className="text-xs text-error">Duplicates to remove</span></div>

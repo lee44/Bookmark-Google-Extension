@@ -14,6 +14,14 @@ describe('normalizeUrl', () => {
     ])
     expect(groups).toHaveLength(0)
   })
+
+  it('supports relaxed matching for protocols, slashes, and tracking parameters', () => {
+    const groups = findDuplicateGroups([
+      { id: '1', title: 'Tracked', url: 'http://example.com/story/?utm_source=newsletter' },
+      { id: '2', title: 'Clean', url: 'https://example.com/story' },
+    ], { ignoreProtocol: true, ignoreTrailingSlash: true, ignoreTrackingParameters: true })
+    expect(groups).toHaveLength(1)
+  })
 })
 
 describe('bookmark folder traversal', () => {
@@ -36,5 +44,11 @@ describe('title rules', () => {
     expect(generateBookmarkTitle('Ad Ad Story', 'https://example.com', '{title}', [{
       domain: 'example.com', pattern: '{title}', excludedPattern: ['Ad '], enabled: true,
     }])).toBe('Story')
+  })
+
+  it('supports optional case-sensitive exclusions', () => {
+    expect(generateBookmarkTitle('Ad ad Story', 'https://example.com', '{title}', [{
+      domain: 'example.com', pattern: '{title}', excludedPattern: ['Ad '], enabled: true, caseSensitiveExclusions: true,
+    }])).toBe('ad Story')
   })
 })

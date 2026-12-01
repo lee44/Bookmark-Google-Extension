@@ -10,11 +10,13 @@ interface CustomRuleFormProps {
         domain: string;
         pattern: string;
         excludedPattern: string[];
+        caseSensitiveExclusions?: boolean;
     }
     setNewRule: React.Dispatch<React.SetStateAction<{
         domain: string;
         pattern: string;
         excludedPattern: string[];
+        caseSensitiveExclusions?: boolean;
     }>>
     handleAddRule: (draftExcludedPattern?: string) => void
     handleCancelAdd: () => void
@@ -58,15 +60,12 @@ const CustomRuleForm = ({ showForm, setShowForm, newRule, setNewRule, handleAddR
                 </div>
                 <div className="flex flex-col gap-2">
                     <fieldset className="fieldset">
-                        <legend className="fieldset-legend text-sm text-base-content">Content</legend>
-                        <select defaultValue="{title}" className="select select-bordered w-full cursor-pointer border-base-300 bg-base-100 text-base-content focus:outline-none focus:border-1 focus-within:outline-1 focus-within:outline-offset-0" onChange={(e) => setNewRule(prev => ({ ...prev, pattern: e.target.value }))}>
-                            <option disabled={true}>Pick Content</option>
-                            <option value={'{title}'}>Title</option>
-                            <option value={'{domain}'}>Domain</option>
-                            <option value={'{url}'}>Url</option>
-                        </select>
+                        <legend className="fieldset-legend text-sm text-base-content">Title pattern</legend>
+                        <input className="input input-bordered w-full" value={newRule.pattern} placeholder="{title} — {domain}" onChange={(e) => setNewRule(prev => ({ ...prev, pattern: e.target.value }))} />
+                        <div className="mt-2 flex gap-1">{['{title}', '{domain}', '{url}'].map(token => <button type="button" className="btn btn-xs" key={token} onClick={() => setNewRule(prev => ({ ...prev, pattern: `${prev.pattern}${prev.pattern ? ' ' : ''}${token}` }))}>{token}</button>)}</div>
                     </fieldset>
                 </div>
+                <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="checkbox checkbox-sm" checked={Boolean(newRule.caseSensitiveExclusions)} onChange={(e) => setNewRule(prev => ({ ...prev, caseSensitiveExclusions: e.target.checked }))} />Case-sensitive exclusions</label>
                 <div className="flex flex-col gap-2">
                     <fieldset className="fieldset">
                         <legend className="fieldset-legend text-sm text-base-content">Excluded Patterns</legend>

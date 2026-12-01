@@ -10,6 +10,8 @@ import EmptyFolderRemover from './components/forms/EmptyFolderRemover';
 import Modal from './components/ui/Modal';
 import StatusMessage from './components/ui/StatusMessage';
 import { sendBackgroundMessage } from './bookmarks/api';
+import MaintenanceCenter from './components/forms/MaintenanceCenter';
+import { recordHistory } from './bookmarks/history';
 
 // Background script for the Chrome extension
 // Import HMR client for development
@@ -24,6 +26,7 @@ const App: React.FC = () => {
   const [openRemoveEmptyFolders, setOpenRemoveEmptyFolders] = useState(false);
   const [openCleanFolders, setOpenCleanFolders] = React.useState(false);
   const [openRenameAll, setOpenRenameAll] = useState(false);
+  const [openMaintenanceCenter, setOpenMaintenanceCenter] = useState(false);
   const [settings, setSettings] = useState<BookmarkSettings>({
     autoRename: true,
     renamePattern: '{title}',
@@ -80,6 +83,7 @@ const App: React.FC = () => {
     setIsLoading(true);
 
     try {
+      await recordHistory('Bulk rename', await chrome.bookmarks.getTree());
       const response: RenameAllResponse = await sendBackgroundMessage({ action: 'renameAll' });
 
       if (response.success) {
@@ -98,6 +102,8 @@ const App: React.FC = () => {
   const updateSettings = (updates: Partial<BookmarkSettings>) => {
     setSettings(previous => ({ ...previous, ...updates }));
   };
+
+  const replaceSettings = (nextSettings: BookmarkSettings) => setSettings(nextSettings);
 
   const addCustomRule = (rule: CustomRule) => {
     setSettings(previous => ({
@@ -124,6 +130,15 @@ const App: React.FC = () => {
       ...previous,
       customRules: previous.customRules.filter((_, i) => !indices.includes(i))
     }));
+  };
+
+  const reorderCustomRules = (from: number, to: number) => {
+    setSettings(previous => {
+      const customRules = [...previous.customRules];
+      const [moved] = customRules.splice(from, 1);
+      customRules.splice(to, 0, moved);
+      return { ...previous, customRules };
+    });
   };
 
   // Load settings on component mount
@@ -221,6 +236,7 @@ const App: React.FC = () => {
                 onAddRule={addCustomRule}
                 onUpdateRule={updateCustomRule}
                 onDeleteRule={deleteCustomRule}
+                onReorderRules={reorderCustomRules}
               />
             </div>
           </section>
@@ -240,6 +256,7 @@ const App: React.FC = () => {
                   setOpenRemoveDuplicates={setOpenRemoveDuplicates}
                   setOpenCleanFolders={setOpenCleanFolders}
                   setOpenRenameAll={setOpenRenameAll}
+                  setOpenMaintenanceCenter={setOpenMaintenanceCenter}
                 />
               </div>
             </section>
@@ -265,6 +282,7 @@ const App: React.FC = () => {
         <Modal openModal={openRemoveDuplicates} setOpenModal={setOpenRemoveDuplicates}><DuplicateRemover /></Modal>
         <Modal openModal={openRenameAll} setOpenModal={setOpenRenameAll}><RenameAllBookmarks setOpenRenameAllBookmarks={setOpenRenameAll} renameAllBookmarks={renameAllBookmarks} /> </Modal>
         <Modal openModal={openCleanFolders} setOpenModal={setOpenCleanFolders}><CleanFolderForm /> </Modal>
+        <Modal className="!w-[min(1100px,calc(100vw-2rem))] !max-w-none" openModal={openMaintenanceCenter} setOpenModal={setOpenMaintenanceCenter}><MaintenanceCenter settings={settings} onSettingsChange={replaceSettings} /></Modal>
       </div>
     </div>
   );

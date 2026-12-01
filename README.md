@@ -19,6 +19,9 @@ A powerful and customizable Chrome Extension to supercharge your bookmark manage
 - 🎨 **Customizable Themes**  
   Choose from multiple UI themes to personalize your experience.
 
+- 🛡️ **Maintenance Center**
+  Preview bulk renames, test rules, search and move bookmarks, scan link health, review relaxed duplicate matches, create full JSON backups, undo operations, and schedule maintenance reminders.
+
 ---
 
 ## 🧰 Tech Stack
@@ -61,6 +64,13 @@ A powerful and customizable Chrome Extension to supercharge your bookmark manage
    yarn build
    # or
    npm run build
+   ```
+
+   Run the automated checks before loading the extension:
+
+   ```bash
+   npm test
+   npm run lint
    ```
 
 4. **Run the extension**

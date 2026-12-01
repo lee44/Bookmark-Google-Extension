@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, type JSX } from 'react';
 import { FolderX, LoaderCircle } from 'lucide-react';
 import { sendBackgroundMessage } from '@/bookmarks/api';
+import { recordHistory } from '@/bookmarks/history';
 
 // Background script for the Chrome extension
 // Import HMR client for development
@@ -80,6 +81,7 @@ const CleanFolderForm = () => {
         setMessage('');
 
         try {
+            await recordHistory(`Clean folder: ${folderName}`, await chrome.bookmarks.getTree());
             const response = await sendBackgroundMessage({ action: 'deleteBookmarksInFolder', folderId: selectedFolder });
 
             if (response.success) {
