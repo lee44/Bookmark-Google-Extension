@@ -44,8 +44,6 @@ export default function MaintenanceCenter({ settings, onSettingsChange }: Mainte
   const [health, setHealth] = useState<HealthResult[]>([])
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
-  const [testTitle, setTestTitle] = useState('Example article title')
-  const [testUrl, setTestUrl] = useState('https://example.com/article')
   const [scheduleDays, setScheduleDays] = useState(0)
 
   const refresh = useCallback(async () => {
@@ -166,16 +164,12 @@ export default function MaintenanceCenter({ settings, onSettingsChange }: Mainte
   }
 
   const duplicateSummary = findDuplicateGroups(bookmarks, { ignoreProtocol: true, ignoreTrailingSlash: true, ignoreTrackingParameters: true })
-  const testOutput = generateBookmarkTitle(testTitle, testUrl, settings.renamePattern, settings.customRules)
-
   return <div className="flex max-h-[80vh] min-h-[620px] flex-col gap-4">
     <div><h2>Bookmark Maintenance Center</h2><p className="text-sm text-base-content/65">Preview changes, manage bookmarks, verify links, and recover previous states.</p></div>
-    <div role="tablist" className="tabs tabs-box flex-nowrap overflow-x-auto">{tabs.map((item) => <button key={item.id} role="tab" className={`tab whitespace-nowrap ${tab === item.id ? 'tab-active' : ''}`} onClick={() => setTab(item.id)}>{item.label}</button>)}</div>
+    <div role="tablist" className="tabs tabs-box shrink-0 flex-nowrap overflow-x-auto">{tabs.map((item) => <button key={item.id} role="tab" className={`tab shrink-0 whitespace-nowrap ${tab === item.id ? 'tab-active' : ''}`} onClick={() => setTab(item.id)}>{item.label}</button>)}</div>
     {message && <div role="status" className="alert alert-info py-2 text-sm">{message}</div>}
     <div className="min-h-0 flex-1 overflow-y-auto pr-2">
       {tab === 'rename' && <div className="space-y-4">
-        <div className="grid gap-2 sm:grid-cols-2"><label className="form-control"><span className="label-text">Test title</span><input className="input input-bordered" value={testTitle} onChange={(event) => setTestTitle(event.target.value)} /></label><label className="form-control"><span className="label-text">Test URL</span><input className="input input-bordered" value={testUrl} onChange={(event) => setTestUrl(event.target.value)} /></label></div>
-        <div className="rounded-lg bg-base-200 p-3 text-sm"><strong>Rule test:</strong> {testOutput}</div>
         <div className="flex items-center justify-between"><p>{renamePreview.length} title changes found</p><button className="btn btn-primary btn-sm" disabled={busy || !renamePreview.length} onClick={applyRename}>Apply {selected.size || renamePreview.length} changes</button></div>
         <div className="space-y-2">{renamePreview.map(({ bookmark, nextTitle }) => <label key={bookmark.id} className="flex gap-3 rounded-lg border border-base-300 p-3"><input type="checkbox" className="checkbox checkbox-sm" checked={selected.has(bookmark.id)} onChange={() => setSelected((previous) => { const next = new Set(previous); if (next.has(bookmark.id)) next.delete(bookmark.id); else next.add(bookmark.id); return next })} /><span className="min-w-0"><span className="block truncate text-sm line-through opacity-60">{bookmark.title}</span><span className="block truncate font-medium">{nextTitle}</span><span className="block truncate text-xs opacity-50">{bookmark.url}</span></span></label>)}</div>
       </div>}

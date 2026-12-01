@@ -13,7 +13,7 @@ interface Props {
 const Button = ({ className, children, onClick, disabled, icon: Icon, iconClassName, type = 'button' }: Props) => {
     return (
         <button type={type} className={`${className} btn ${disabled && 'btn-disabled'}`} onClick={onClick}>
-            {Icon && <Icon size={16} className={iconClassName} />}
+            {Icon && <Icon size={16} className={`shrink-0 ${iconClassName ?? ''}`} style={{ flexShrink: 0, width: 20, height: 20 }} />}
             {children}
         </button>
     )
