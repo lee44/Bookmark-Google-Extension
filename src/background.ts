@@ -67,14 +67,15 @@ async function renameAllBookmarks(): Promise<number> {
     let processedCount = 0
 
     async function processBookmark(bookmark: chrome.bookmarks.BookmarkTreeNode): Promise<void> {
-      if (bookmark.url && bookmark.title) {
-        const newTitle = generateBookmarkTitle(bookmark.title, bookmark.url, settings.renamePattern, settings.customRules)
+      if (bookmark.url) {
+        const currentTitle = bookmark.title || ''
+        const newTitle = generateBookmarkTitle(currentTitle, bookmark.url, settings.renamePattern, settings.customRules)
 
-        if (newTitle && newTitle !== bookmark.title) {
+        if (newTitle && newTitle !== currentTitle) {
           await chrome.bookmarks.update(bookmark.id, { title: newTitle })
           processedCount++
 
-          console.log('Renamed bookmark:', bookmark.title, '->', newTitle)
+          console.log('Renamed bookmark:', currentTitle, '->', newTitle)
         }
       }
 

@@ -83,6 +83,8 @@ const App: React.FC = () => {
     setIsLoading(true);
 
     try {
+      // Flush the current rules before the background worker reads synced settings.
+      await persistSettings(settings);
       await recordHistory('Bulk rename', await chrome.bookmarks.getTree());
       const response: RenameAllResponse = await sendBackgroundMessage({ action: 'renameAll' });
 
