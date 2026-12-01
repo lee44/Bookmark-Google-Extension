@@ -39,7 +39,7 @@ const CustomRuleForm = ({ showForm, setShowForm, newRule, setNewRule, handleAddR
 
     useEffect(() => {
         setNewRule(prev => ({ ...prev, pattern: '{title}' }));
-    }, []);
+    }, [setNewRule]);
 
     useEffect(() => {
         if (!showForm) {

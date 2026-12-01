@@ -5,8 +5,6 @@ const RECONNECT_DELAY = 2000
 class HMRClient {
   private ws: WebSocket | null = null
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
-  //@ts-ignore
-  private isConnected = false
 
   constructor() {
     this.connect()
@@ -18,7 +16,6 @@ class HMRClient {
 
       this.ws.onopen = () => {
         console.log('🔥 Connected to HMR server')
-        this.isConnected = true
         this.clearReconnectTimer()
       }
 
@@ -33,13 +30,11 @@ class HMRClient {
 
       this.ws.onclose = () => {
         console.log('💔 Disconnected from HMR server')
-        this.isConnected = false
         this.scheduleReconnect()
       }
 
       this.ws.onerror = (error) => {
         console.error('WebSocket error:', error)
-        this.isConnected = false
         this.scheduleReconnect()
       }
     } catch (error) {

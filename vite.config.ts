@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { resolve } from 'path'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [tailwindcss(), react()],
   build: {
     rollupOptions: {
@@ -21,9 +21,7 @@ export default defineConfig({
     },
     outDir: 'dist',
     emptyOutDir: true,
-    watch: {
-      include: ['src/**/*'],
-    },
+    watch: mode === 'development' ? { include: ['src/**/*'] } : null,
   },
   resolve: {
     alias: {
@@ -31,6 +29,6 @@ export default defineConfig({
     },
   },
   define: {
-    'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
+    'process.env.NODE_ENV': JSON.stringify(mode === 'production' ? 'production' : 'development'),
   },
-})
+}))

@@ -23,12 +23,12 @@ const CustomRuleCard = ({ rule, index, isSelected, onSelectRule, onUpdateRule, o
                 event.preventDefault();
             }}
             onClick={() => onSelectRule(index)}
-            className={`h-fit min-w-0 cursor-pointer rounded-xl border p-3 text-left text-base-content shadow-sm transition-all ${
+            className={`group h-fit min-w-0 cursor-pointer rounded-2xl border p-4 text-left text-base-content shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
                 isSelected
                     ? 'border-secondary bg-base-300/80 ring-2 ring-secondary/35'
                     : rule.enabled
-                        ? 'border-base-content/20 bg-base-300/70'
-                        : 'border-base-content/20 bg-base-300/70 hover:border-base-content/35'
+                        ? 'border-base-content/15 bg-base-200/90'
+                        : 'border-base-content/15 bg-base-200/60 opacity-80 hover:border-base-content/35 hover:opacity-100'
             }`}
         >
             <div className="flex flex-col gap-3">
@@ -63,7 +63,7 @@ const CustomRuleCard = ({ rule, index, isSelected, onSelectRule, onUpdateRule, o
                         <label className="text-xs font-medium uppercase tracking-wide text-base-content/70">
                             Domain
                         </label>
-                        <p className="mt-1 rounded-lg bg-base-300 px-2 py-1 font-mono text-sm text-base-content">
+                        <p className="mt-1 min-h-9 break-words rounded-lg bg-base-300/80 px-3 py-2 font-mono text-sm leading-5 text-base-content">
                             {rule.domain}
                         </p>
                     </div>
@@ -71,7 +71,7 @@ const CustomRuleCard = ({ rule, index, isSelected, onSelectRule, onUpdateRule, o
                         <label className="text-xs font-medium uppercase tracking-wide text-base-content/70">
                             Content
                         </label>
-                        <p className="mt-1 rounded-lg bg-base-300 px-2 py-1 font-mono text-sm text-base-content">
+                        <p className="mt-1 min-h-9 break-words rounded-lg bg-base-300/80 px-3 py-2 font-mono text-sm leading-5 text-base-content">
                             {rule.pattern}
                         </p>
                     </div>
@@ -81,7 +81,7 @@ const CustomRuleCard = ({ rule, index, isSelected, onSelectRule, onUpdateRule, o
                         </label>
                         <div className="mt-1 space-y-1">
                             {rule.excludedPattern.map((pattern, index) => (
-                                <p key={index} className="rounded-lg bg-base-300 px-2 py-1 font-mono text-sm text-base-content">
+                                <p key={index} className="break-words rounded-lg bg-base-300/80 px-3 py-2 font-mono text-sm leading-5 text-base-content">
                                     {pattern}
                                 </p>
                             ))}
@@ -89,14 +89,14 @@ const CustomRuleCard = ({ rule, index, isSelected, onSelectRule, onUpdateRule, o
                     </div>
                 </div>
 
-                <div className="flex items-center justify-center space-x-4">
+                <div className="flex items-center justify-end gap-2 border-t border-base-content/10 pt-3">
                     <button
                         type="button"
                         onClick={(event) => {
                             event.stopPropagation();
                             handleEditRule(index);
                         }}
-                        className="cursor-pointer rounded-md p-1 text-base-content/50 transition-colors hover:bg-primary/15 hover:text-primary"
+                        className="cursor-pointer rounded-lg p-2 text-base-content/50 transition-colors hover:bg-primary/15 hover:text-primary"
                         title="Edit rule"
                     >
                         <Edit size={20} className="" />
@@ -107,7 +107,7 @@ const CustomRuleCard = ({ rule, index, isSelected, onSelectRule, onUpdateRule, o
                             event.stopPropagation();
                             onDeleteRule(index);
                         }}
-                        className="cursor-pointer rounded-md p-1 text-base-content/50 transition-colors hover:bg-secondary/15 hover:text-secondary"
+                        className="cursor-pointer rounded-lg p-2 text-base-content/50 transition-colors hover:bg-secondary/15 hover:text-secondary"
                         title="Delete rule"
                     >
                         <Trash2 size={20} className="" />

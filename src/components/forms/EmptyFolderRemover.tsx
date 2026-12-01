@@ -1,73 +1,49 @@
 import { useState, useEffect } from 'react';
 import { Search, Trash2 } from 'lucide-react';
 import Button from '../ui/Button';
-
-interface BookmarkNode {
-    id: string;
-    title: string;
-    url?: string;
-    children?: BookmarkNode[];
-    parentId?: string;
-}
+import type { BookmarkWithDepth } from '@/bookmarks/types';
+import { findEmptyFolders } from '@/bookmarks/utils';
+import { removeBookmark } from '@/bookmarks/api';
 
 const EmptyFolderRemover = () => {
-    const [emptyFolders, setEmptyFolders] = useState<BookmarkNode[]>([]);
+    const [emptyFolders, setEmptyFolders] = useState<BookmarkWithDepth[]>([]);
     const [isScanning, setIsScanning] = useState(false);
     const [isRemoving, setIsRemoving] = useState(false);
     const [removedCount, setRemovedCount] = useState(0);
     const [lastScanTime, setLastScanTime] = useState<string | null>(null);
+    const [errorMessage, setErrorMessage] = useState('');
 
     const scanForEmptyFolders = async () => {
         setIsScanning(true);
+        setErrorMessage('');
         try {
             const bookmarkTree = await chrome.bookmarks.getTree();
-            const emptyFoldersList: BookmarkNode[] = [];
-
-            const findEmptyFolders = (nodes: BookmarkNode[]) => {
-                nodes.forEach(node => {
-                    if (!node.url && node.children) {
-                        // Check if folder is truly empty (no bookmarks or non-empty subfolders)
-                        const hasBookmarks = node.children.some(child => child.url);
-                        const hasNonEmptySubfolders = node.children.some(child =>
-                            !child.url && child.children && child.children.length > 0
-                        );
-
-                        if (!hasBookmarks && !hasNonEmptySubfolders && node.children.length === 0 && node.title !== 'Other bookmarks') {
-                            emptyFoldersList.push(node);
-                        } else if (node.children.length > 0) {
-                            findEmptyFolders(node.children);
-                        }
-                    }
-                });
-            };
-
-            findEmptyFolders(bookmarkTree);
-            setEmptyFolders(emptyFoldersList);
+            setEmptyFolders(findEmptyFolders(bookmarkTree));
             setLastScanTime(new Date().toLocaleTimeString());
         } catch (error) {
             console.error('Error scanning bookmarks:', error);
+            setErrorMessage(error instanceof Error ? error.message : 'Could not scan bookmark folders');
+        } finally {
+            setIsScanning(false);
         }
-        setIsScanning(false);
     };
 
     const removeEmptyFolders = async () => {
         setIsRemoving(true);
+        setErrorMessage('');
         let removed = 0;
 
         try {
             // Sort by depth (deepest first) to avoid issues with parent-child relationships
-            const sortedFolders = [...emptyFolders].sort((a, b) => {
-                const aDepth = a.id.split('-').length;
-                const bDepth = b.id.split('-').length;
-                return bDepth - aDepth;
-            });
+            const sortedFolders = [...emptyFolders].sort((a, b) => b.depth - a.depth);
 
             for (const folder of sortedFolders) {
                 try {
-                    await chrome.bookmarks.remove(folder.id);
+                    await removeBookmark(folder.id);
                     removed++;
                 } catch (error) {
                     console.error(`Error removing folder ${folder.title}:`, error);
+                    setErrorMessage('Some folders could not be removed. The list has been refreshed.');
                 }
             }
 
@@ -80,8 +56,10 @@ const EmptyFolderRemover = () => {
             }, 500);
         } catch (error) {
             console.error('Error removing folders:', error);
+            setErrorMessage(error instanceof Error ? error.message : 'Could not remove empty folders');
+        } finally {
+            setIsRemoving(false);
         }
-        setIsRemoving(false);
     };
 
     useEffect(() => {
@@ -108,6 +86,7 @@ const EmptyFolderRemover = () => {
             </div>
 
             <div className="space-y-3">
+                {errorMessage && <div role="alert" className="alert alert-error text-sm">{errorMessage}</div>}
                 <Button
                     onClick={scanForEmptyFolders}
                     disabled={isScanning}
@@ -116,7 +95,7 @@ const EmptyFolderRemover = () => {
                 >
                     {isScanning ? (
                         <>
-                            <svg className="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <svg className="animate-[spin_0.8s_linear_infinite] -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
@@ -135,7 +114,7 @@ const EmptyFolderRemover = () => {
                 >
                     {isRemoving ? (
                         <>
-                            <svg className="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <svg className="animate-[spin_0.8s_linear_infinite] -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>

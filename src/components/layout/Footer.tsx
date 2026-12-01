@@ -19,11 +19,11 @@ const Footer: React.FC<FooterProps> = ({
 }) => {
     return (
         <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
-            <Button className="btn-primary w-full px-4 py-3" icon={Trash2} onClick={() => setOpenRemoveEmptyFolders((prev) => !prev)}>Remove Empty Folders</Button>
-            <Button className="btn-secondary w-full px-4 py-3" icon={BookMarked} onClick={() => setOpenRemoveDuplicates((prev) => !prev)}>Remove Duplicate Bookmarks</Button>
-            <Button className="btn-accent w-full px-4 py-3" icon={BrushCleaning} onClick={() => setOpenCleanFolders((prev) => !prev)}>Clean Folder</Button>
+            <Button className="btn-primary w-full px-5 py-4" icon={Trash2} onClick={() => setOpenRemoveEmptyFolders((prev) => !prev)}>Remove Empty Folders</Button>
+            <Button className="btn-secondary w-full px-5 py-4" icon={BookMarked} onClick={() => setOpenRemoveDuplicates((prev) => !prev)}>Remove Duplicate Bookmarks</Button>
+            <Button className="btn-accent w-full px-5 py-4" icon={BrushCleaning} onClick={() => setOpenCleanFolders((prev) => !prev)}>Clean Folder</Button>
             <Button
-                className="btn-neutral w-full px-4 py-3"
+                className="btn-neutral w-full px-5 py-4"
                 icon={PencilRuler}
                 onClick={() => !isLoading && setOpenRenameAll((prev) => !prev)}
             >

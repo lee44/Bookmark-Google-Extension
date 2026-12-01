@@ -16,3 +16,18 @@ export interface RenameAllResponse {
   count?: number
   error?: string
 }
+
+export interface DeleteBookmarksResponse {
+  success: boolean
+  deletedCount?: number
+  error?: string
+}
+
+export type BackgroundRequest =
+  | { action: 'deleteBookmarksInFolder'; folderId: string }
+  | { action: 'renameAll' }
+
+export interface BackgroundResponseMap {
+  deleteBookmarksInFolder: DeleteBookmarksResponse
+  renameAll: RenameAllResponse
+}

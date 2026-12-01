@@ -1,5 +1,6 @@
-import React, { useState, useEffect, type JSX } from 'react';
+import { useState, useEffect, useCallback, type JSX } from 'react';
 import { FolderX, LoaderCircle } from 'lucide-react';
+import { sendBackgroundMessage } from '@/bookmarks/api';
 
 // Background script for the Chrome extension
 // Import HMR client for development
@@ -13,6 +14,15 @@ interface BookmarkFolder {
     children?: BookmarkFolder[];
 }
 
+function extractFolders(nodes: chrome.bookmarks.BookmarkTreeNode[]): BookmarkFolder[] {
+    return nodes.filter((node) => !node.url).map((node) => {
+        const folder: BookmarkFolder = { id: node.id, title: node.title || 'Untitled Folder' };
+        const children = node.children ? extractFolders(node.children) : [];
+        if (children.length) folder.children = children;
+        return folder;
+    });
+}
+
 const CleanFolderForm = () => {
     const [folders, setFolders] = useState<BookmarkFolder[]>([]);
     const [selectedFolder, setSelectedFolder] = useState<string>('');
@@ -20,11 +30,7 @@ const CleanFolderForm = () => {
     const [message, setMessage] = useState<string>('');
     const [messageType, setMessageType] = useState<'success' | 'error' | ''>('');
 
-    useEffect(() => {
-        loadBookmarkFolders();
-    }, []);
-
-    const loadBookmarkFolders = async () => {
+    const loadBookmarkFolders = useCallback(async () => {
         try {
             const bookmarkTree = await chrome.bookmarks.getTree();
             const folders = extractFolders(bookmarkTree);
@@ -33,31 +39,11 @@ const CleanFolderForm = () => {
             console.error('Error loading bookmarks:', error);
             showMessage('Error loading bookmarks', 'error');
         }
-    };
+    }, []);
 
-    const extractFolders = (nodes: chrome.bookmarks.BookmarkTreeNode[]): BookmarkFolder[] => {
-        const folders: BookmarkFolder[] = [];
-
-        for (const node of nodes) {
-            if (!node.url) { // It's a folder
-                const folder: BookmarkFolder = {
-                    id: node.id,
-                    title: node.title || 'Untitled Folder'
-                };
-
-                if (node.children) {
-                    const subFolders = extractFolders(node.children);
-                    if (subFolders.length > 0) {
-                        folder.children = subFolders;
-                    }
-                }
-
-                folders.push(folder);
-            }
-        }
-
-        return folders;
-    };
+    useEffect(() => {
+        loadBookmarkFolders();
+    }, [loadBookmarkFolders]);
 
     const renderFolderOptions = (folders: BookmarkFolder[], depth = 0): JSX.Element[] => {
         const options: JSX.Element[] = [];
@@ -85,16 +71,16 @@ const CleanFolderForm = () => {
             return;
         }
 
+        const folderName = getSelectedFolderName() ?? 'this folder';
+        if (!window.confirm(`Permanently delete every bookmark in "${folderName}" and its subfolders?`)) {
+            return;
+        }
+
         setIsDeleting(true);
         setMessage('');
 
         try {
-            const response = await new Promise<{ success: boolean; deletedCount?: number; error?: string }>((resolve) => {
-                chrome.runtime.sendMessage(
-                    { action: 'deleteBookmarksInFolder', folderId: selectedFolder },
-                    resolve
-                );
-            });
+            const response = await sendBackgroundMessage({ action: 'deleteBookmarksInFolder', folderId: selectedFolder });
 
             if (response.success) {
                 showMessage(`Successfully deleted ${response.deletedCount} bookmarks`, 'success');
@@ -185,14 +171,14 @@ const CleanFolderForm = () => {
                 <button
                     onClick={handleDeleteBookmarks}
                     disabled={!selectedFolder || isDeleting}
-                    className={`flex w-full items-center justify-center gap-2 rounded-lg p-3 font-medium text-white transition-all duration-200 ${selectedFolder && !isDeleting
+                    className={`flex w-full items-center justify-center gap-2 rounded-lg p-3 font-medium text-white transition-all duration-150 ${selectedFolder && !isDeleting
                         ? 'bg-red-600 hover:bg-red-700 active:bg-red-800 transform hover:scale-[1.02] active:scale-[0.98]'
                         : 'bg-gray-400 cursor-not-allowed'
                         }`}
                 >
                     {isDeleting ? (
                         <>
-                            <LoaderCircle className="animate-spin" size={18} />
+                            <LoaderCircle className="animate-[spin_0.8s_linear_infinite]" size={18} />
                             Deleting...
                         </>
                     ) : (

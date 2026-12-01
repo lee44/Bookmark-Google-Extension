@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { BookmarkSettings, CustomRule, RenameAllResponse } from './types/types';
 import CustomRulesSection from './components/CustomRules/CustomRulesSection';
 import CleanFolderForm from './components/forms/CleanFolder';
@@ -9,6 +9,7 @@ import DuplicateRemover from './components/forms/DuplicateRemover';
 import EmptyFolderRemover from './components/forms/EmptyFolderRemover';
 import Modal from './components/ui/Modal';
 import StatusMessage from './components/ui/StatusMessage';
+import { sendBackgroundMessage } from './bookmarks/api';
 
 // Background script for the Chrome extension
 // Import HMR client for development
@@ -35,7 +36,17 @@ const App: React.FC = () => {
   } | null>(null);
   const statusTimeoutRef = useRef<number | null>(null);
 
-  const loadSettings = async () => {
+  const showStatus = useCallback((message: string, type: 'success' | 'error') => {
+    if (statusTimeoutRef.current) window.clearTimeout(statusTimeoutRef.current);
+    setShowStatusMessage(true);
+    setStatusMessage({ message, type });
+    statusTimeoutRef.current = window.setTimeout(() => {
+      setShowStatusMessage(false);
+      statusTimeoutRef.current = null;
+    }, 5000);
+  }, []);
+
+  const loadSettings = useCallback(async () => {
     try {
       const result = await chrome.storage.sync.get(['autoRename', 'renamePattern', 'customRules']);
       setSettings({
@@ -47,9 +58,9 @@ const App: React.FC = () => {
     } catch (error) {
       showStatus('Error loading settings: ' + (error as Error).message, 'error');
     }
-  };
+  }, [showStatus]);
 
-  const persistSettings = async (nextSettings: BookmarkSettings) => {
+  const persistSettings = useCallback(async (nextSettings: BookmarkSettings) => {
     try {
       if (!nextSettings.renamePattern.trim()) {
         return;
@@ -63,13 +74,13 @@ const App: React.FC = () => {
     } catch (error) {
       showStatus('Error saving settings: ' + (error as Error).message, 'error');
     }
-  };
+  }, [showStatus]);
 
   const renameAllBookmarks = async () => {
     setIsLoading(true);
 
     try {
-      const response: RenameAllResponse = await chrome.runtime.sendMessage({ action: 'renameAll' });
+      const response: RenameAllResponse = await sendBackgroundMessage({ action: 'renameAll' });
 
       if (response.success) {
         showStatus(`Successfully renamed ${response.count} bookmarks!`, 'success');
@@ -84,54 +95,41 @@ const App: React.FC = () => {
 
   };
 
-  const showStatus = (message: string, type: 'success' | 'error') => {
-    if (statusTimeoutRef.current) {
-      window.clearTimeout(statusTimeoutRef.current);
-    }
-    setShowStatusMessage(true);
-    setStatusMessage({ message, type });
-    statusTimeoutRef.current = window.setTimeout(() => {
-      setShowStatusMessage(false);
-      statusTimeoutRef.current = null;
-    }, 5000);
-  };
-
   const updateSettings = (updates: Partial<BookmarkSettings>) => {
-    setSettings(prev => ({ ...prev, ...updates }));
+    setSettings(previous => ({ ...previous, ...updates }));
   };
 
   const addCustomRule = (rule: CustomRule) => {
-    const newRules = [...settings.customRules, rule];
-    updateSettings({ customRules: newRules });
+    setSettings(previous => ({
+      ...previous,
+      customRules: [...previous.customRules, rule]
+    }));
   };
 
   const updateCustomRule = (index: number | number[], updates: Partial<CustomRule>) => {
     // Normalize index to always be an array
     const indices = Array.isArray(index) ? index : [index];
 
-    const newRules = settings.customRules.map((rule, i) =>
-      indices.includes(i) ? { ...rule, ...updates } : rule
-    );
-
-    updateSettings({ customRules: newRules });
+    setSettings(previous => ({
+      ...previous,
+      customRules: previous.customRules.map((rule, i) =>
+        indices.includes(i) ? { ...rule, ...updates } : rule
+      )
+    }));
   };
 
   const deleteCustomRule = (index: number | number[]) => {
-    let newRules;
-
-    if (typeof index === 'number') {
-      newRules = settings.customRules.filter((_, i) => i !== index);
-    } else {
-      newRules = settings.customRules.filter((_, i) => !Array.isArray(index) || !index.includes(i));
-    }
-
-    updateSettings({ customRules: newRules });
+    const indices = Array.isArray(index) ? index : [index];
+    setSettings(previous => ({
+      ...previous,
+      customRules: previous.customRules.filter((_, i) => !indices.includes(i))
+    }));
   };
 
   // Load settings on component mount
   useEffect(() => {
     loadSettings();
-  }, []);
+  }, [loadSettings]);
 
   useEffect(() => {
     if (!hasLoadedSettings) {
@@ -143,7 +141,7 @@ const App: React.FC = () => {
     }, 350);
 
     return () => window.clearTimeout(saveTimeout);
-  }, [hasLoadedSettings, settings]);
+  }, [hasLoadedSettings, persistSettings, settings]);
 
   useEffect(() => {
     return () => {

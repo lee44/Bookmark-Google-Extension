@@ -27,7 +27,7 @@ const Modal = ({ className, children, openModal, setOpenModal }: ModalProps) => 
     return (
         <div
             id="addRuleForm"
-            className={`fixed inset-0 bg-base-300/50 flex items-center justify-center z-10 transition-opacity duration-300 ${openModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            className={`fixed inset-0 bg-base-300/50 flex items-center justify-center z-10 transition-opacity duration-200 ${openModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             onMouseDown={handleMouseDown}
             onMouseUp={handleMouseUp}
         >

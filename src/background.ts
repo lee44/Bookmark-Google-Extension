@@ -1,4 +1,5 @@
-import type { BookmarkSettings, CustomRule } from './types/types'
+import { generateBookmarkTitle } from './bookmarks/utils'
+import type { BackgroundRequest, BookmarkSettings, CustomRule } from './types/types'
 
 // Background script for the Chrome extension
 // Import HMR client for development
@@ -13,10 +14,6 @@ const DEFAULT_SETTINGS: BookmarkSettings = {
 }
 
 const BOOKMARK_RENAME_DELAY_MS = 2000
-
-type BackgroundRequest =
-  | { action: 'deleteBookmarksInFolder'; folderId?: string }
-  | { action: 'renameAll' }
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown error'
@@ -61,74 +58,6 @@ async function getSettings(): Promise<BookmarkSettings> {
   }
 }
 
-// Function to generate new title based on pattern and rules
-function generateTitle(originalTitle: string, url: string, pattern: string, customRules: CustomRule[] = []): string {
-  try {
-    if (!url || !pattern) {
-      console.log('Missing URL or pattern')
-
-      return originalTitle
-    }
-
-    const urlObj = new URL(url)
-    const domain = urlObj.hostname.replace(/^www\./, '')
-    const fullDomain = urlObj.hostname
-
-    // Check custom rules first
-    for (const rule of customRules) {
-      if (rule.enabled && isDomainMatch(domain, fullDomain, rule.domain)) {
-        console.log('Applying custom rule for domain:', rule.domain)
-
-        let customTitle = applyPattern(rule.pattern, originalTitle, domain, url)
-
-        if (rule.excludedPattern) {
-          for (const pattern of rule.excludedPattern) {
-            customTitle = customTitle.replace(pattern, '')
-          }
-        }
-
-        return customTitle
-      }
-    }
-
-    // Apply default pattern
-    const defaultTitle = applyPattern(pattern, originalTitle, domain, url)
-    console.log('Default title result:', defaultTitle)
-
-    return defaultTitle
-  } catch (error) {
-    console.error('Error generating title:', error)
-    return originalTitle
-  }
-}
-
-// Helper function to check if domain matches rule
-function isDomainMatch(domain: string, fullDomain: string, ruleDomain: string): boolean {
-  const normalizedRuleDomain = ruleDomain.trim().toLowerCase().replace(/^www\./, '')
-
-  if (!normalizedRuleDomain) {
-    return false
-  }
-
-  const normalizedDomain = domain.toLowerCase()
-  const normalizedFullDomain = fullDomain.toLowerCase()
-
-  return (
-    normalizedDomain === normalizedRuleDomain ||
-    normalizedFullDomain === normalizedRuleDomain ||
-    normalizedDomain.endsWith(`.${normalizedRuleDomain}`) ||
-    normalizedFullDomain.endsWith(`.${normalizedRuleDomain}`)
-  )
-}
-
-// Helper function to apply pattern replacements
-function applyPattern(pattern: string, title: string, domain: string, url: string): string {
-  return pattern
-    .replace(/\{title\}/g, title)
-    .replace(/\{domain\}/g, domain)
-    .replace(/\{url\}/g, url)
-}
-
 // Rename all bookmarks
 async function renameAllBookmarks(): Promise<number> {
   try {
@@ -139,7 +68,7 @@ async function renameAllBookmarks(): Promise<number> {
 
     async function processBookmark(bookmark: chrome.bookmarks.BookmarkTreeNode): Promise<void> {
       if (bookmark.url && bookmark.title) {
-        const newTitle = generateTitle(bookmark.title, bookmark.url, settings.renamePattern, settings.customRules)
+        const newTitle = generateBookmarkTitle(bookmark.title, bookmark.url, settings.renamePattern, settings.customRules)
 
         if (newTitle && newTitle !== bookmark.title) {
           await chrome.bookmarks.update(bookmark.id, { title: newTitle })
@@ -194,10 +123,6 @@ async function deleteBookmarksInFolder(folderId: string): Promise<number> {
 }
 
 async function handleDeleteBookmarksInFolder(request: Extract<BackgroundRequest, { action: 'deleteBookmarksInFolder' }>) {
-  if (!request.folderId) {
-    return { success: false, error: 'Folder ID is required' }
-  }
-
   const deletedCount = await deleteBookmarksInFolder(request.folderId)
   return { success: true, deletedCount }
 }
@@ -249,20 +174,19 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 })
 
 // Listen for bookmark creation
-chrome.bookmarks.onCreated.addListener(async (id: string, bookmark: chrome.bookmarks.BookmarkTreeNode) => {
+chrome.bookmarks.onCreated.addListener(async (id: string) => {
   setTimeout(async function () {
-    console.log('Bookmark created:', bookmark)
-
     try {
+      const [currentBookmark] = await chrome.bookmarks.get(id)
+      if (!currentBookmark?.url) return
       const settings = await getSettings()
 
       // Check if auto-rename is enabled and bookmark has URL
-      if (settings.autoRename && bookmark.url) {
-        const newTitle = generateTitle(bookmark.title || '', bookmark.url, settings.renamePattern, settings.customRules)
+      if (settings.autoRename) {
+        const newTitle = generateBookmarkTitle(currentBookmark.title || '', currentBookmark.url, settings.renamePattern, settings.customRules)
 
-        if (newTitle && newTitle !== bookmark.title) {
+        if (newTitle && newTitle !== currentBookmark.title) {
           await chrome.bookmarks.update(id, { title: newTitle })
-          console.log(`Bookmark renamed from "${bookmark.title}" to "${newTitle}"`)
         }
       }
     } catch (error) {
